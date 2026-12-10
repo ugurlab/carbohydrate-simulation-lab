@@ -50,7 +50,7 @@ function renderShell() {
   document.documentElement.lang = LANG;
   document.title = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı') + ' · Desk & Bench';
   $('#appName').textContent = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı');
-  $('#version').textContent = tt('Version', 'Sürüm') + ' 1.1';
+  $('#version').textContent = tt('Version', 'Sürüm') + ' 1.0';
   $('#heroTitle').textContent = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı');
   $('#heroLead').textContent = tt(
     'Build sugars from their Fischer projections, close them into rings and chairs, link them into disaccharides and polysaccharides, and identify an unknown sugar at the test bench.',
