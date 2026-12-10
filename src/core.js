@@ -36,7 +36,7 @@ const fmt = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
 const MODULES = [];
 function registerModule(m) { MODULES.push(m); }
 const TAB_TITLES = [
-  ['structures', 'Structures', 'Yapılar'], ['rings', 'Ring forms', 'Halka yapıları'], ['muta', 'Mutarotation', 'Mutarotasyon'],
+  ['structures', 'Structures', 'Yapılar'], ['rings', 'Ring forms', 'Halka yapıları'],
   ['glyco', 'Disaccharides', 'Disakkaritler'], ['poly', 'Polysaccharides', 'Polisakkaritler'],
   ['deriv', 'Derivatives', 'Türevler'], ['bench', 'Test bench', 'Test tezgahı']
 ];
@@ -50,11 +50,11 @@ function renderShell() {
   document.documentElement.lang = LANG;
   document.title = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı') + ' · Desk & Bench';
   $('#appName').textContent = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı');
-  $('#version').textContent = tt('Version', 'Sürüm') + ' 1.0';
+  $('#version').textContent = tt('Version', 'Sürüm') + ' 1.1';
   $('#heroTitle').textContent = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı');
   $('#heroLead').textContent = tt(
-    'Build sugars from their Fischer projections, close them into rings, watch mutarotation, link them into disaccharides and polysaccharides, and identify an unknown sugar at the test bench.',
-    'Şekerleri Fischer projeksiyonundan kurun, halkaya kapatın, mutarotasyonu izleyin, disakkarit ve polisakkaritlere bağlayın, test tezgahında bilinmeyen bir şekeri tanımlayın.');
+    'Build sugars from their Fischer projections, close them into rings and chairs, link them into disaccharides and polysaccharides, and identify an unknown sugar at the test bench.',
+    'Şekerleri Fischer projeksiyonundan kurun, halkaya ve sandalyeye kapatın, disakkarit ve polisakkaritlere bağlayın, test tezgahında bilinmeyen bir şekeri tanımlayın.');
   $('#tabs').setAttribute('aria-label', tt('Lab sections', 'Laboratuvar bölümleri'));
   $('#tabs').innerHTML = TAB_TITLES.map(([id, en, tr], i) => `<button type="button" data-tab="${id}" aria-pressed="${id === activeTab}" aria-controls="${id}"><b>${i + 1}</b>${tt(en, tr)}</button>`).join('');
   $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));

@@ -142,15 +142,4 @@ function bulkyAxial(assigned) {
 // bonds: {O: single bonds to O or N, dO: double bonds to O, H: bonds to H}
 const oxNumber = b => (b.O || 0) + 2 * (b.dO || 0) - (b.H || 0);
 
-// ---- Mutarotation model (D-glucose in water) ----
-// [α]D: α +112.2°, β +18.7°, equilibrium +52.7° (open chain < 0.02 %, ignored). k(obs) = 1.298e-2 min⁻¹ at 18 °C.
-const MUTA = { rotA: 112.2, rotB: 18.7, rotEq: 52.7, kObs: 1.298e-2 };
-MUTA.fA = (MUTA.rotEq - MUTA.rotB) / (MUTA.rotA - MUTA.rotB); // equilibrium fraction α
-MUTA.kAB = MUTA.kObs * (1 - MUTA.fA); // α → β
-MUTA.kBA = MUTA.kObs * MUTA.fA;       // β → α
-function mutaState(fA0, tMin) {
-  const fA = MUTA.fA + (fA0 - MUTA.fA) * Math.exp(-MUTA.kObs * tMin);
-  return { fA, fB: 1 - fA, rot: fA * MUTA.rotA + (1 - fA) * MUTA.rotB };
-}
-
-if (typeof module !== 'undefined') module.exports = { SUGARS, makeSugar, sugarByKey, identify, seriesOf, relate, mirrorCfg, ringOptions, ringAtoms, chairAssign, chairLabel, bulkyAxial, chairBonds, oxNumber, MUTA, mutaState, stereoCarbons };
+if (typeof module !== 'undefined') module.exports = { SUGARS, makeSugar, sugarByKey, identify, seriesOf, relate, mirrorCfg, ringOptions, ringAtoms, chairAssign, chairLabel, bulkyAxial, chairBonds, oxNumber, stereoCarbons };

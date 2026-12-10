@@ -1,4 +1,4 @@
-Carbohydrate Simulation Lab 1.0 — Desk & Bench
+Carbohydrate Simulation Lab 1.1 — Desk & Bench
 https://github.com/ugurlab/carbohydrate-simulation-lab
 
 MIT License

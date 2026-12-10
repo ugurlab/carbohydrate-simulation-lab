@@ -1,9 +1,9 @@
 import pathlib,sys
 src=pathlib.Path(__file__).parent/'src'
-order=['chem.js','draw.js','core.js','m_structures.js','m_rings.js','m_muta.js','m_glyco.js','m_poly.js','m_deriv.js','m_bench.js','main.js']
+order=['chem.js','draw.js','core.js','m_structures.js','m_rings.js','m_glyco.js','m_poly.js','m_deriv.js','m_bench.js','main.js']
 js='\n'.join((src/f).read_text() for f in order if (src/f).exists())
 lic=(src/'license.txt').read_text() if (src/'license.txt').exists() else ''
-panels=''.join(f'<section id="{i}" hidden></section>' for i in ['structures','rings','muta','glyco','poly','deriv','bench'])
+panels=''.join(f'<section id="{i}" hidden></section>' for i in ['structures','rings','glyco','poly','deriv','bench'])
 html=f'''<!doctype html>
 <!--
 {lic}-->
