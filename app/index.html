@@ -1,0 +1,1641 @@
+<!doctype html>
+<!--
+Carbohydrate Simulation Lab 1.0 — Desk & Bench
+https://github.com/ugurlab/carbohydrate-simulation-lab
+
+MIT License
+
+Copyright (c) 2026 Ugur Comlekcioglu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carbohydrate Simulation Lab · Desk &amp; Bench</title>
+<style>
+:root{font:16px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;color:#172f2d;background:#f3f4ed;--green:#006d61;--green-2:#0b7a6b;--muted:#4d615c;--line:#dce4da;--soft:#edf4ee;--amber:#a45b24;--oxy:#b42318;--nit:#1d4ed8;--ink:#172f2d}
+*{box-sizing:border-box}body{margin:0}
+header,main,footer{max-width:1180px;margin:auto;padding:0 28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid var(--line)}
+.app-id{display:flex;flex-direction:column;line-height:1.25}.db-link{font-size:.8rem;color:var(--muted);text-decoration:none}.db-link:hover{text-decoration:underline}
+header strong{font-size:1.05rem}.head-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.9rem}
+.lang{display:inline-flex;border:1px solid #bdcec4;border-radius:9px;overflow:hidden}.lang button{border:0;border-radius:0;padding:6px 11px;font-size:.85rem}
+.hero{padding:34px 0 18px}h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+h1{font-size:clamp(2.3rem,6.4vw,4.4rem);letter-spacing:-.045em}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:.6rem 0;color:var(--muted)}.lead{font-size:1.08rem;max-width:68ch}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+button{font:inherit;font-weight:600;border:1px solid #bdcec4;border-radius:9px;background:#fff;color:inherit;padding:8px 13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--green)}
+button[aria-pressed=true],button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #cc772f;outline-offset:3px}
+.tabs button{display:flex;align-items:center;gap:8px}.tabs b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--green);font-size:.78rem}
+.tabs button[aria-pressed=true] b{background:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start}
+.grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:22px;min-width:0}
+.card.full{grid-column:1/-1}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toolbar.tight{margin:6px 0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #bdcec4;border-radius:9px;overflow:hidden}.seg button{border:0;border-radius:0;border-right:1px solid #dbe5df}.seg button:last-child{border-right:0}
+.label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:14px 0 6px;letter-spacing:.01em}
+.small{font-size:.86rem}.muted{color:var(--muted)}
+.big-name{font-family:Georgia,serif;font-size:2rem;line-height:1.1;margin:.2rem 0 .4rem;color:var(--ink)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:.92rem}.facts dt{color:var(--muted)}.facts dd{margin:0;font-weight:600}
+.note{background:var(--soft);border-radius:10px;padding:11px 14px;margin-top:14px}.note p{margin:.2rem 0}
+.prompt{background:#faf5e9;border-radius:10px;padding:11px 14px;margin-top:14px}.prompt p{margin:.2rem 0;color:#5b4a2c}
+.ok{color:var(--green);font-weight:700}.bad{color:#b0461b;font-weight:700}
+.status{min-height:1.6em;margin:10px 0 0}
+details{margin-top:14px;color:var(--muted)}summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.mol-wrap{background:#fbfcf8;border:1px solid #e4ebe2;border-radius:12px;padding:6px}
+svg.mol{width:100%;height:auto;display:block;max-height:420px}
+svg .b{stroke:#1b2a2f;stroke-width:2;stroke-linecap:round;fill:none}
+svg .b.front{stroke-width:5.5}svg .b.thin{stroke-width:1.4;stroke:#7d8c8f}
+svg .b.new{stroke:var(--green-2);stroke-width:5.5}svg .b.ax{stroke:#c2410c;stroke-width:2.6}
+svg .b.link{stroke:#7c3aed;stroke-width:2.6}svg .b.dash{stroke-dasharray:5 5}
+svg .arrow{stroke:var(--green-2);stroke-width:2.2;fill:none;stroke-dasharray:6 5}
+svg text{font:600 15px "Segoe UI",system-ui,sans-serif;dominant-baseline:central;text-anchor:middle;fill:#1b2a2f}
+svg text.o{fill:var(--oxy)}svg text.n{fill:var(--nit)}svg text.h{fill:#6b7b7e;font-weight:500}svg text.small{font-size:13px}
+svg text.num{font:500 11px system-ui,sans-serif;fill:#87969a}svg text.cnum{font:700 11px system-ui,sans-serif;fill:var(--green-2)}
+svg text.axl{fill:#c2410c}svg text.hlg{fill:var(--green-2);text-decoration:underline}
+svg text.link-o{fill:#7c3aed}svg text.cap{font:600 13px system-ui,sans-serif;fill:var(--muted)}
+svg .bg{fill:#fbfcf8}svg .hl{fill:#d8efe8}svg .chg{fill:#fde7c8}
+svg .hit{fill:transparent;cursor:pointer}svg .hit:hover{fill:rgba(0,109,97,.07)}svg .hit:focus{outline:none;fill:rgba(204,119,47,.15)}
+svg .mini .mb{stroke:#51666a;stroke-width:1.8;stroke-linecap:round}svg .mini .mb.o{stroke:var(--oxy)}svg .mini .mdot{fill:var(--oxy)}
+svg .mini.on .mb{stroke:var(--green);stroke-width:2.6}
+svg .node{cursor:pointer}svg .node rect{fill:#fff;stroke:#dbe5df}svg .node:hover rect{stroke:var(--green)}svg .node.on rect{fill:#e3f3ee;stroke:var(--green);stroke-width:2}
+svg .node.mirror rect{stroke:var(--amber);stroke-dasharray:4 3;stroke-width:2}
+svg .node text{font-size:12.5px}svg .edge{stroke:#c9d5cf;stroke-width:1.6;fill:none}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.steps button{padding:5px 10px;font-size:.85rem}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.quiz-q{font-weight:600;color:var(--ink);margin:.3rem 0 .4rem}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choices button.right{background:#e0f2ec;border-color:var(--green);color:var(--green)}.choices button.wrong{background:#fbeee6;border-color:#d08a5b;color:#8d3b12}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{font-size:.82rem;padding:4px 10px;border-radius:999px;border:1px solid #cfdcd5;background:#fff;color:var(--muted)}.chip.done{background:#e0f2ec;border-color:var(--green);color:var(--green);font-weight:700}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line);font-size:.78rem;font-weight:700;color:#fff}.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:width .25s}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:.8rem;color:var(--muted)}.metric strong{display:block;font-size:1.15rem;color:#193d36;font-variant-numeric:tabular-nums}
+input[type=number],select{font:inherit;padding:6px 9px;border:1px solid #bdcec4;border-radius:8px;background:#fff;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--green)}
+table.nb{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}table.nb th,table.nb td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.nb th{color:var(--muted);font-weight:600}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.reagent{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:9px 11px}.reagent span{font-size:.76rem;font-weight:500;color:var(--muted)}.reagent[aria-pressed=true] span{color:#e6f3ef}
+.prod{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.prod div{background:var(--soft);border-radius:9px;padding:6px 10px;font-size:.82rem;color:var(--muted)}.prod b{color:var(--ink);font-size:1rem;margin-right:4px}
+footer.made-by{margin-top:30px;border-top:1px solid var(--line);text-align:center;font-size:.85rem;color:var(--muted);padding-block:22px}footer.made-by a{color:inherit}
+[hidden]{display:none!important}
+.fade-in{animation:fade .35s ease}@keyframes fade{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade-in{animation:none}.bar span{transition:none}}
+@media(max-width:860px){.grid,.grid.even{grid-template-columns:1fr}}
+@media(max-width:600px){header,main,footer{padding-inline:14px}.card{padding:15px}.metrics{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.big-name{font-size:1.6rem}}
+</style>
+<header><div class="app-id"><a class="db-link" href="https://ugurlab.github.io/desk-and-bench/">Desk &amp; Bench</a><strong id="appName"></strong></div><div class="head-right"><div class="lang" role="group" aria-label="Language / Dil"><button type="button" data-lang="en">EN</button><button type="button" data-lang="tr">TR</button></div><span id="version"></span></div></header>
+<main><div class="hero"><h1 id="heroTitle"></h1><p class="lead" id="heroLead"></p></div>
+<nav class="tabs" id="tabs"></nav>
+<section id="structures" hidden></section><section id="rings" hidden></section><section id="muta" hidden></section><section id="glyco" hidden></section><section id="poly" hidden></section><section id="deriv" hidden></section><section id="bench" hidden></section>
+</main>
+<footer class="made-by" id="madeBy"></footer>
+<script>
+'use strict';
+// ---------- Chemistry core: sugars, names, relationships, ring substituents, chair geometry ----------
+// Configurations list the OH side (R = right, L = left) of each stereocentre in the Fischer projection,
+// top to bottom: C2..C(n-1) for aldoses, C3..C(n-1) for ketoses. The last letter fixes D (R) or L (L).
+const SUGARS = {
+  aldose: [
+    ['glyceraldehyde', 3, 'R'],
+    ['erythrose', 4, 'RR'], ['threose', 4, 'LR'],
+    ['ribose', 5, 'RRR'], ['arabinose', 5, 'LRR'], ['xylose', 5, 'RLR'], ['lyxose', 5, 'LLR'],
+    ['allose', 6, 'RRRR'], ['altrose', 6, 'LRRR'], ['glucose', 6, 'RLRR'], ['mannose', 6, 'LLRR'],
+    ['gulose', 6, 'RRLR'], ['idose', 6, 'LRLR'], ['galactose', 6, 'RLLR'], ['talose', 6, 'LLLR']
+  ],
+  ketose: [
+    ['dihydroxyacetone', 3, ''],
+    ['erythrulose', 4, 'R'],
+    ['ribulose', 5, 'RR'], ['xylulose', 5, 'LR'],
+    ['psicose', 6, 'RRR'], ['fructose', 6, 'LRR'], ['sorbose', 6, 'RLR'], ['tagatose', 6, 'LLR']
+  ]
+};
+const mirrorCfg = cfg => cfg.replace(/[RL]/g, c => c === 'R' ? 'L' : 'R');
+const stereoStart = type => type === 'aldose' ? 2 : 3;
+const stereoCarbons = s => Array.from(s.cfg, (_, i) => i + stereoStart(s.type));
+
+function makeSugar(type, n, cfg) { return { type, n, cfg }; }
+function sugarByKey(key, series = 'D') {
+  for (const type of ['aldose', 'ketose']) {
+    const row = SUGARS[type].find(r => r[0] === key);
+    if (row) return makeSugar(type, row[1], series === 'L' ? mirrorCfg(row[2]) : row[2]);
+  }
+  throw new Error('Unknown sugar ' + key);
+}
+// Returns {key, series} where series is 'D', 'L' or '' (achiral).
+function identify(s) {
+  const list = SUGARS[s.type];
+  if (!s.cfg.length) { const row = list.find(r => r[1] === s.n); return { key: row[0], series: '' }; }
+  let row = list.find(r => r[1] === s.n && r[2] === s.cfg);
+  if (row) return { key: row[0], series: 'D' };
+  row = list.find(r => r[1] === s.n && r[2] === mirrorCfg(s.cfg));
+  return { key: row[0], series: 'L' };
+}
+function seriesOf(s) { return s.cfg ? (s.cfg.at(-1) === 'R' ? 'D' : 'L') : ''; }
+
+// Relationship of b to a.
+function relate(a, b) {
+  if (a.n !== b.n) return { kind: 'different' };
+  if (a.type !== b.type) return { kind: 'constitutional' };
+  const diff = [];
+  for (let i = 0; i < a.cfg.length; i++) if (a.cfg[i] !== b.cfg[i]) diff.push(i + stereoStart(a.type));
+  if (!diff.length) return { kind: 'identical' };
+  if (diff.length === a.cfg.length) return { kind: 'enantiomers' };
+  if (diff.length === 1) return { kind: 'epimers', carbon: diff[0] };
+  return { kind: 'diastereomers', carbons: diff };
+}
+
+// Which rings each sugar can form in this lab (furanose for pentoses and ketohexoses only).
+function ringOptions(s) {
+  if (s.type === 'aldose' && s.n === 6) return ['pyranose'];
+  if (s.type === 'aldose' && s.n === 5) return ['pyranose', 'furanose'];
+  if (s.type === 'ketose' && s.n === 6) return ['furanose', 'pyranose'];
+  return [];
+}
+
+// Ring members in drawing order. pos0 is always the ring oxygen (back right), pos1 the anomeric carbon
+// (right tip), then clockwise seen from above. Each carbon gets {num, up, down}.
+// Haworth rule: a group on the right of the Fischer projection points down.
+function ringAtoms(s, ring, anomer) {
+  const D = seriesOf(s) === 'D';
+  const first = stereoStart(s.type);
+  const fromFischer = c => s.cfg[c - first] === 'R' ? { up: 'H', down: 'OH' } : { up: 'OH', down: 'H' };
+  // α: anomeric O on the opposite face to the reference group of the D/L carbon (down for D sugars).
+  const anomericDown = (anomer === 'alpha') === D;
+  const anomC = s.type === 'aldose' ? 1 : 2;
+  const last = anomC + (ring === 'pyranose' ? 4 : 3); // ring closes through the O of this carbon
+  const atoms = [{ num: 0, ring: 'O' }];
+  const exo = s.type === 'aldose' ? 'H' : 'CH₂OH';
+  atoms.push(anomericDown
+    ? { num: anomC, anomeric: true, up: exo, down: 'OH', upNum: exo === 'H' ? 0 : 1 }
+    : { num: anomC, anomeric: true, up: 'OH', down: exo, downNum: exo === 'H' ? 0 : 1 });
+  for (let c = anomC + 1; c <= last; c++) {
+    if (c === last && c === s.n - 1) {
+      // The D/L carbon closes the ring: its terminal CH2OH points up in D sugars.
+      atoms.push(D ? { num: c, up: 'CH₂OH', down: 'H', upNum: c + 1 } : { num: c, up: 'H', down: 'CH₂OH', downNum: c + 1 });
+    } else if (c <= s.n - 1) atoms.push({ num: c, ...fromFischer(c) });
+    else atoms.push({ num: c, up: 'H', down: 'H' }); // terminal CH2 inside the ring
+  }
+  return atoms;
+}
+
+// Name of a ring form, e.g. α-D-glucopyranose.
+function ringName(s, ring, anomer, lang) {
+  const id = identify(s);
+  const stem = STEMS[lang][id.key];
+  const g = anomer === 'alpha' ? 'α' : 'β';
+  return g + '-' + id.series + '-' + stem + (lang === 'tr' ? (ring === 'pyranose' ? 'piranoz' : 'furanoz') : ring);
+}
+
+// ---- Chair geometry (true tetrahedral chair, projected) ----
+// Positions 0..5 at angles 60, 0, -60, -120, 180, 120 degrees (pos0 = ring O, back right).
+function chairCoords(flip) {
+  const R = 1.25, Z = 0.25, ang = [60, 0, -60, -120, 180, 120];
+  const zs = [1, -1, 1, -1, 1, -1].map(v => (flip ? -v : v) * Z);
+  return ang.map((a, i) => [R * Math.cos(a * Math.PI / 180), R * Math.sin(a * Math.PI / 180), zs[i]]);
+}
+const v3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; },
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+};
+// For each ring atom: {pos, axial:[vec], equatorial:[vec]} (unit vectors).
+function chairBonds(flip) {
+  const P = chairCoords(flip);
+  return P.map((p, i) => {
+    const a = P[(i + 5) % 6], b = P[(i + 1) % 6];
+    const ua = v3.norm(v3.sub(a, p)), ub = v3.norm(v3.sub(b, p));
+    const bis = v3.norm(v3.mul(v3.add(ua, ub), -1));
+    const n = v3.norm(v3.cross(ua, ub));
+    const t = 54.75 * Math.PI / 180;
+    const d1 = v3.add(v3.mul(bis, Math.cos(t)), v3.mul(n, Math.sin(t)));
+    const d2 = v3.add(v3.mul(bis, Math.cos(t)), v3.mul(n, -Math.sin(t)));
+    const [ax, eq] = Math.abs(d1[2]) > Math.abs(d2[2]) ? [d1, d2] : [d2, d1];
+    return { pos: p, axial: ax, equatorial: eq };
+  });
+}
+// Which group of each ring carbon is axial in the given chair.
+function chairAssign(atoms, flip) {
+  const B = chairBonds(flip);
+  return atoms.map((a, i) => {
+    if (a.ring) return { ...a, ...B[i] };
+    const axialUp = B[i].axial[2] > 0;
+    return { ...a, ...B[i], axialGroup: axialUp ? a.up : a.down, axialSide: axialUp ? 'up' : 'down', eqSide: axialUp ? 'down' : 'up' };
+  });
+}
+// Conformation label such as 4C1: atom above the plane at the left tip, C, atom below at the right tip.
+function chairLabel(atoms, flip) { return flip ? atoms[1].num + 'C' + atoms[4].num : atoms[4].num + 'C' + atoms[1].num; }
+function bulkyAxial(assigned) {
+  return assigned.filter(a => !a.ring && a.axialGroup && a.axialGroup !== 'H').map(a => ({ num: a.num, group: a.axialGroup }));
+}
+
+// ---- Oxidation number of a carbon from its bonds ----
+// bonds: {O: single bonds to O or N, dO: double bonds to O, H: bonds to H}
+const oxNumber = b => (b.O || 0) + 2 * (b.dO || 0) - (b.H || 0);
+
+// ---- Mutarotation model (D-glucose in water) ----
+// [α]D: α +112.2°, β +18.7°, equilibrium +52.7° (open chain < 0.02 %, ignored). k(obs) = 1.298e-2 min⁻¹ at 18 °C.
+const MUTA = { rotA: 112.2, rotB: 18.7, rotEq: 52.7, kObs: 1.298e-2 };
+MUTA.fA = (MUTA.rotEq - MUTA.rotB) / (MUTA.rotA - MUTA.rotB); // equilibrium fraction α
+MUTA.kAB = MUTA.kObs * (1 - MUTA.fA); // α → β
+MUTA.kBA = MUTA.kObs * MUTA.fA;       // β → α
+function mutaState(fA0, tMin) {
+  const fA = MUTA.fA + (fA0 - MUTA.fA) * Math.exp(-MUTA.kObs * tMin);
+  return { fA, fB: 1 - fA, rot: fA * MUTA.rotA + (1 - fA) * MUTA.rotB };
+}
+
+if (typeof module !== 'undefined') module.exports = { SUGARS, makeSugar, sugarByKey, identify, seriesOf, relate, mirrorCfg, ringOptions, ringAtoms, chairAssign, chairLabel, bulkyAxial, chairBonds, oxNumber, MUTA, mutaState, stereoCarbons };
+
+// ---------- SVG drawing: Fischer, tipped chain, Haworth (open and closed), chair ----------
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const ln = (x1, y1, x2, y2, cls = 'b', extra = '') => `<line class="${cls}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${extra}/>`;
+const tx = (x, y, s, cls = '', extra = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" ${extra}>${esc(s)}</text>`;
+const groupCls = g => /^O|OH$|^HO|COOH|O–|OP|OCH|=O/.test(g) && g !== 'H' ? 'g o' : /N/.test(g) ? 'g n' : g === 'H' ? 'g h' : 'g';
+
+// Rows for a sugar's Fischer projection: [{num, center} | {num, left, right}]
+function sugarRows(s) {
+  const rows = [];
+  const first = s.type === 'aldose' ? 2 : 3;
+  for (let c = 1; c <= s.n; c++) {
+    if (c === 1) rows.push({ num: 1, center: s.type === 'aldose' ? 'CHO' : 'CH₂OH', bonds: s.type === 'aldose' ? { dO: 1, H: 1 } : { O: 1, H: 2 } });
+    else if (c === 2 && s.type === 'ketose') rows.push({ num: 2, center: 'C=O', bonds: { dO: 1 } });
+    else if (c === s.n) rows.push({ num: c, center: 'CH₂OH', bonds: { O: 1, H: 2 } });
+    else {
+      const right = s.cfg[c - first] === 'R';
+      rows.push({ num: c, left: right ? 'H' : 'OH', right: right ? 'OH' : 'H', stereo: true, bonds: { O: 1, H: 1 } });
+    }
+  }
+  return rows;
+}
+
+// Fischer projection. opts: {clickable, hl:Set, changed:Set, w, compact}
+function fischerSVG(rows, opts = {}) {
+  const W = opts.w || 300, cx = W / 2, rowH = opts.rowH || 44, top = 30;
+  const H = top * 2 + rowH * (rows.length - 1);
+  let back = '', bonds = '', labels = '';
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    if (opts.hl && opts.hl.has(r.num)) back += `<rect class="hl" x="${cx - 112}" y="${y - rowH / 2 + 3}" width="224" height="${rowH - 6}" rx="8"/>`;
+    if (opts.changed && opts.changed.has(r.num)) back += `<rect class="chg" x="${cx - 112}" y="${y - rowH / 2 + 3}" width="224" height="${rowH - 6}" rx="8"/>`;
+    if (i < rows.length - 1) {
+      const y2 = y + rowH, t1 = rows[i].center ? 12 : 0, t2 = rows[i + 1].center ? 12 : 0;
+      bonds += ln(cx, y + t1, cx, y2 - t2);
+    }
+    if (r.center) {
+      labels += tx(cx, y, r.center, 'g' + (/O/.test(r.center) && !/CH₂OH/.test(r.center) ? ' o' : ''));
+    } else {
+      bonds += ln(cx - 50, y, cx + 50, y);
+      const lw = r.left.length > 3 ? 14 : 0, rw = r.right.length > 3 ? 14 : 0;
+      labels += tx(cx - 66 - lw * 1.4, y, r.left, groupCls(r.left)) + tx(cx + 66 + rw * 1.4, y, r.right, groupCls(r.right));
+    }
+    if (!opts.noNums) labels += tx(W - 18, y, 'C' + r.num, 'num');
+    if (opts.clickable && r.stereo) labels += `<rect class="hit" data-c="${r.num}" x="${cx - 112}" y="${y - rowH / 2 + 2}" width="224" height="${rowH - 4}" rx="8" tabindex="0" role="button" aria-label="C${r.num}"/>`;
+  });
+  return { svg: back + bonds + labels, w: W, h: H };
+}
+function svgWrap(inner, w, h, label, cls = '') {
+  return `<svg class="mol ${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+}
+
+// Mini Fischer for the family tree: only the stereocentre ticks.
+function miniFischer(s, x, y, active) {
+  const h = 9, n = s.n;
+  let out = `<g class="mini${active ? ' on' : ''}">`;
+  out += ln(x, y, x, y + h * (n - 1), 'mb');
+  const first = s.type === 'aldose' ? 2 : 3;
+  for (let i = 0; i < s.cfg.length; i++) {
+    const yy = y + (i + first - 1) * h, r = s.cfg[i] === 'R';
+    out += ln(x, yy, x + (r ? 9 : -9), yy, 'mb');
+  }
+  if (s.type === 'aldose') out += `<circle cx="${x}" cy="${y}" r="2.6" class="mdot"/>`;
+  else out += ln(x, y + h, x + 7, y + h - 4, 'mb o');
+  return out + '</g>';
+}
+
+// Tipped chain: the Fischer chain laid on its right side (C1 at right). Right-hand groups point down.
+function tippedSVG(s, opts = {}) {
+  const rows = sugarRows(s), W = 330, H = 200, y0 = 100, step = 252 / (rows.length - 1);
+  let b = '', l = '';
+  const xs = rows.map((_, i) => W - 40 - i * step);
+  for (let i = 0; i < rows.length - 1; i++) b += ln(xs[i] - (i === 0 ? 20 : 0), y0, xs[i + 1] + (i + 1 === rows.length - 1 ? 26 : 0), y0);
+  rows.forEach((r, i) => {
+    const x = xs[i];
+    if (opts.hl && opts.hl.has(r.num)) b = `<rect class="hl" x="${x - 20}" y="30" width="40" height="140" rx="8"/>` + b;
+    if (r.center) l += tx(x + (i === 0 ? 4 : -6), y0, r.center, 'g' + (r.num === 1 && s.type === 'aldose' ? ' o' : ''));
+    else {
+      b += ln(x, y0 - 34, x, y0 + 34);
+      l += tx(x, y0 - 48, r.left, groupCls(r.left)) + tx(x, y0 + 48, r.right, groupCls(r.right));
+    }
+    l += tx(x, 186, 'C' + r.num, 'num');
+  });
+  return svgWrap(b + l, W, H, opts.label || '', opts.cls);
+}
+
+// ---- Haworth ----
+const HAW = {
+  pyranose: [[192, 84], [240, 128], [196, 176], [104, 176], [60, 128], [108, 84]],
+  furanose: [[150, 86], [228, 124], [196, 178], [104, 178], [72, 124]]
+};
+// Returns {svg, anchors}. opts: {dx, dy, rot180, hide:Set('C1up'), relabel:{C6up:'CH₂'}, hl:Set(nums), newBond, open, nums}
+function haworth(atoms, ring, opts = {}) {
+  const base = HAW[ring], dx = opts.dx || 0, dy = opts.dy || 0;
+  const ySum = ring === 'pyranose' ? 260 : 264, W = 300;
+  const P = base.map(([x, y]) => opts.rot180 ? [W - x + dx, ySum - y + dy] : [x + dx, y + dy]);
+  const midY = (Math.min(...P.map(p => p[1])) + Math.max(...P.map(p => p[1]))) / 2;
+  const L = 30;
+  let bonds = '', labels = '', back = '';
+  const anchors = {};
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length];
+    const front = (a[1] + b[1]) / 2 > midY + 4;
+    const isOC1 = (i === 0 && false) || (i === 0); // bond O(pos0) – anomeric C(pos1)
+    if (opts.open && i === 0) continue;
+    const cls = front ? 'b front' : 'b';
+    if (isOC1 && opts.newBond) bonds += ln(a[0], a[1], b[0], b[1], 'b new');
+    else bonds += ln(a[0], a[1], b[0], b[1], cls);
+  }
+  atoms.forEach((at, i) => {
+    const [x, y] = P[i];
+    if (at.ring) {
+      labels += `<circle cx="${x}" cy="${y}" r="11" class="bg"/>` + tx(x, y, opts.open ? 'OH' : 'O', 'g o ring-o');
+      anchors.O = { x, y };
+      return;
+    }
+    if (opts.hl && opts.hl.has(at.num)) back += `<circle cx="${x}" cy="${y}" r="15" class="hl"/>`;
+    for (const side of ['up', 'down']) {
+      const g = at[side]; if (!g) continue;
+      const key = 'C' + at.num + side, dir = side === 'up' ? -1 : 1;
+      if (opts.open && at.anomeric && side === (opts.carbonylSide || 'down')) {
+        // carbonyl O drawn as a double bond leaving the anomeric carbon sideways
+        const ox = x + (opts.rot180 ? -34 : 34), oy = y + 16;
+        bonds += ln(x, y, ox - 6, oy - 3) + ln(x + 3, y - 6, ox - 3, oy - 9, 'b');
+        labels += tx(ox + 3, oy, 'O', 'g o');
+        anchors.carbonylO = { x: ox, y: oy };
+        continue;
+      }
+      const tip = i === 1 || i === 4;
+      const isBack = !tip && y < midY, isFront = !tip && y > midY;
+      const interior = (isBack && dir === 1) || (isFront && dir === -1);
+      const outward = tip ? (x > (P[1][0] + P[4][0]) / 2 ? 1 : -1) * (ring === 'furanose' ? 1.6 : 1) : 0;
+      const label = (opts.relabel && opts.relabel[key]) || g;
+      const isH = label === 'H';
+      const len = interior ? 17 : isH ? 22 : L;
+      const ex = x + outward * len * 0.42, ey = y + dir * len;
+      anchors[key] = { x: ex, y: ey, dir };
+      if (opts.hide && opts.hide.has(key)) { bonds += ln(x, y, ex, ey); continue; }
+      bonds += ln(x, y, ex, ey, isH ? 'b thin' : 'b');
+      const cls = groupCls(label) + (opts.hlGroup && opts.hlGroup.has(key) ? ' hlg' : '') + (interior ? ' small' : '');
+      const lx = ex + outward * (label.length > 2 ? 16 : 6);
+      labels += tx(lx, ey + dir * (interior ? 9 : 12), label, cls);
+    }
+    if (opts.nums) {
+      const cxr = P.reduce((a, p) => a + p[0], 0) / P.length, cyr = P.reduce((a, p) => a + p[1], 0) / P.length;
+      const k = 0.24;
+      labels += tx(x + (cxr - x) * k, y + (cyr - y) * k, String(at.num), 'cnum');
+    }
+  });
+  return { svg: back + bonds + labels, anchors, P };
+}
+
+// ---- Chair ----
+function chairSVG(assigned, opts = {}) {
+  const W = 400, H = 290, S = 88, cx = 200, cy = 150;
+  const e = 20 * Math.PI / 180, psi = -16 * Math.PI / 180;
+  const proj = p => {
+    const x = p[0] * Math.cos(psi) - p[1] * Math.sin(psi), y = p[0] * Math.sin(psi) + p[1] * Math.cos(psi);
+    return [cx + S * x, cy - S * (p[2] * Math.cos(e) + y * Math.sin(e)), y];
+  };
+  let bonds = '', labels = '', back = '';
+  const P = assigned.map(a => proj(a.pos));
+  for (let i = 0; i < 6; i++) {
+    const a = P[i], b = P[(i + 1) % 6];
+    const front = (a[2] + b[2]) / 2 < -0.3;
+    bonds += ln(a[0], a[1], b[0], b[1], front ? 'b front' : 'b');
+  }
+  assigned.forEach((at, i) => {
+    const [x, y] = P[i];
+    if (at.ring) { labels += `<circle cx="${x}" cy="${y}" r="11" class="bg"/>` + tx(x, y, 'O', 'g o ring-o'); return; }
+    if (opts.hl && opts.hl.has(at.num)) back += `<circle cx="${x}" cy="${y}" r="14" class="hl"/>`;
+    for (const kind of ['axial', 'equatorial']) {
+      const side = kind === 'axial' ? at.axialSide : at.eqSide;
+      const g = at[side];
+      const len = g === 'H' ? (kind === 'axial' ? 0.3 : 0.36) : 0.62;
+      const tip = proj(v3.add(at.pos, v3.mul(at[kind], len)));
+      const lab = proj(v3.add(at.pos, v3.mul(at[kind], len + (g.length > 3 ? 0.42 : 0.2))));
+      const cls = kind === 'axial' && g !== 'H' && opts.markAxial ? 'b ax' : g === 'H' ? 'b thin' : 'b';
+      bonds += ln(x, y, tip[0], tip[1], cls);
+      labels += tx(lab[0], lab[1], g, groupCls(g) + (kind === 'axial' && g !== 'H' && opts.markAxial ? ' axl' : ''));
+    }
+    if (opts.nums) labels += tx(x + 4, y + 15, String(at.num), 'cnum');
+  });
+  return svgWrap(back + bonds + labels, W, H, opts.label || '', 'chair');
+}
+
+// ---------- Language, names and app shell ----------
+let LANG = (navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+const tt = (en, tr) => LANG === 'tr' ? tr : en;
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const NAMES = {
+  glyceraldehyde: ['glyceraldehyde', 'gliseraldehit'], dihydroxyacetone: ['dihydroxyacetone', 'dihidroksiaseton'],
+  erythrose: ['erythrose', 'eritroz'], threose: ['threose', 'treoz'], erythrulose: ['erythrulose', 'eritruloz'],
+  ribose: ['ribose', 'riboz'], arabinose: ['arabinose', 'arabinoz'], xylose: ['xylose', 'ksiloz'], lyxose: ['lyxose', 'liksoz'],
+  ribulose: ['ribulose', 'ribuloz'], xylulose: ['xylulose', 'ksiluloz'],
+  allose: ['allose', 'alloz'], altrose: ['altrose', 'altroz'], glucose: ['glucose', 'glukoz'], mannose: ['mannose', 'mannoz'],
+  gulose: ['gulose', 'guloz'], idose: ['idose', 'idoz'], galactose: ['galactose', 'galaktoz'], talose: ['talose', 'taloz'],
+  psicose: ['psicose', 'psikoz'], fructose: ['fructose', 'fruktoz'], sorbose: ['sorbose', 'sorboz'], tagatose: ['tagatose', 'tagatoz']
+};
+const STEMS = {
+  en: { glucose: 'gluco', galactose: 'galacto', mannose: 'manno', allose: 'allo', altrose: 'altro', gulose: 'gulo', idose: 'ido', talose: 'talo', ribose: 'ribo', arabinose: 'arabino', xylose: 'xylo', lyxose: 'lyxo', fructose: 'fructo', psicose: 'psico', sorbose: 'sorbo', tagatose: 'tagato' },
+  tr: { glucose: 'gluko', galactose: 'galakto', mannose: 'manno', allose: 'allo', altrose: 'altro', gulose: 'gulo', idose: 'ido', talose: 'talo', ribose: 'ribo', arabinose: 'arabino', xylose: 'ksilo', lyxose: 'likso', fructose: 'frukto', psicose: 'psiko', sorbose: 'sorbo', tagatose: 'tagato' }
+};
+const nm = key => NAMES[key][LANG === 'tr' ? 1 : 0];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function sugarName(s, capital = true) {
+  const id = identify(s), base = nm(id.key);
+  const n = id.series ? id.series + '-' + base : base;
+  return capital && !id.series ? cap(n) : n.replace(/^([DL]-)(.)/, (m, a, b) => a + b.toUpperCase());
+}
+function sugarClass(s) {
+  const len = { 3: ['triose', 'trioz'], 4: ['tetrose', 'tetroz'], 5: ['pentose', 'pentoz'], 6: ['hexose', 'heksoz'] }[s.n];
+  return (s.type === 'aldose' ? tt('aldo', 'aldo') : tt('keto', 'keto')) + len[LANG === 'tr' ? 1 : 0];
+}
+const formula = n => 'C' + sub(n) + 'H' + sub(2 * n) + 'O' + sub(n);
+const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const fmt = (x, d = 1) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+
+// Tabs and language
+const MODULES = [];
+function registerModule(m) { MODULES.push(m); }
+const TAB_TITLES = [
+  ['structures', 'Structures', 'Yapılar'], ['rings', 'Ring forms', 'Halka yapıları'], ['muta', 'Mutarotation', 'Mutarotasyon'],
+  ['glyco', 'Disaccharides', 'Disakkaritler'], ['poly', 'Polysaccharides', 'Polisakkaritler'],
+  ['deriv', 'Derivatives', 'Türevler'], ['bench', 'Test bench', 'Test tezgahı']
+];
+let activeTab = 'structures';
+function showTab(id) {
+  activeTab = id;
+  for (const m of MODULES) { const el = $('#' + m.id); el.hidden = m.id !== id; if (m.id === id && m.onShow) m.onShow(); if (m.id !== id && m.onHide) m.onHide(); }
+  renderShell();
+}
+function renderShell() {
+  document.documentElement.lang = LANG;
+  document.title = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı') + ' · Desk & Bench';
+  $('#appName').textContent = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı');
+  $('#version').textContent = tt('Version', 'Sürüm') + ' 1.0';
+  $('#heroTitle').textContent = tt('Carbohydrate Simulation Lab', 'Karbonhidrat Simülasyon Laboratuvarı');
+  $('#heroLead').textContent = tt(
+    'Build sugars from their Fischer projections, close them into rings, watch mutarotation, link them into disaccharides and polysaccharides, and identify an unknown sugar at the test bench.',
+    'Şekerleri Fischer projeksiyonundan kurun, halkaya kapatın, mutarotasyonu izleyin, disakkarit ve polisakkaritlere bağlayın, test tezgahında bilinmeyen bir şekeri tanımlayın.');
+  $('#tabs').setAttribute('aria-label', tt('Lab sections', 'Laboratuvar bölümleri'));
+  $('#tabs').innerHTML = TAB_TITLES.map(([id, en, tr], i) => `<button type="button" data-tab="${id}" aria-pressed="${id === activeTab}" aria-controls="${id}"><b>${i + 1}</b>${tt(en, tr)}</button>`).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  $('#madeBy').innerHTML = tt('Made by', 'Hazırlayan:') + ' <a href="https://github.com/ugurlab">ugurlab</a> · <a href="https://ugurlab.github.io/desk-and-bench/">Desk &amp; Bench</a>';
+}
+function setLang(l) { LANG = l; renderShell(); for (const m of MODULES) m.render(); }
+
+// Shared multiple-choice helper. q = {text, html, choices:[label], answer:index, explain}
+function quizBlock(container, q, onNext) {
+  container.innerHTML = `<p class="quiz-q">${q.text}</p>${q.html || ''}<div class="choices">${q.choices.map((c, i) => `<button type="button" data-i="${i}">${c}</button>`).join('')}</div><p class="status small" role="status"></p><div class="toolbar tight"><button type="button" class="next">${tt('Next question', 'Sonraki soru')}</button></div>`;
+  const status = $('.status', container);
+  $$('.choices button', container).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (i === q.answer) {
+      $$('.choices button', container).forEach(x => x.disabled = true);
+      b.classList.add('right');
+      status.innerHTML = `<span class="ok">${tt('Correct.', 'Doğru.')}</span> ${q.explain}`;
+    } else {
+      b.classList.add('wrong'); b.disabled = true;
+      status.innerHTML = `<span class="bad">${tt('Not this one.', 'Bu değil.')}</span> ${q.hint || tt('Try another answer.', 'Başka bir cevap deneyin.')}`;
+    }
+  });
+  $('.next', container).onclick = onNext;
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Module 1: Structures and stereochemistry ----------
+(() => {
+  const st = { s: sugarByKey('glucose'), pin: null, quiz: null };
+  const root = () => $('#structures');
+
+  function relationText(a, b) {
+    const r = relate(a, b);
+    const A = sugarName(a), B = sugarName(b);
+    switch (r.kind) {
+      case 'identical': return tt(`${B} is the same sugar as the pinned one.`, `${B}, sabitlenen şekerle aynı.`);
+      case 'enantiomers': return tt(`<b>Enantiomers.</b> Every stereocentre is inverted: ${A} and ${B} are mirror images.`, `<b>Enantiyomer.</b> Bütün stereomerkezler ters: ${A} ve ${B} birbirinin ayna görüntüsü.`);
+      case 'epimers': return tt(`<b>Epimers at C${r.carbon}.</b> They differ at one stereocentre only.`, `<b>C${r.carbon} epimeri.</b> Yalnızca bir stereomerkezde farklılar.`);
+      case 'diastereomers': return tt(`<b>Diastereomers.</b> They differ at ${r.carbons.map(c => 'C' + c).join(', ')}, but are not mirror images.`, `<b>Diastereomer.</b> ${r.carbons.map(c => 'C' + c).join(', ')} konumlarında farklılar ama ayna görüntüsü değiller.`);
+      case 'constitutional': return tt('<b>Constitutional isomers.</b> Same formula, but the carbonyl group is in a different place (aldose vs ketose).', '<b>Yapı izomeri.</b> Formül aynı, ama karbonil grubu farklı yerde (aldoz ve ketoz).');
+      default: return tt('Different chain lengths: these are not isomers.', 'Zincir uzunlukları farklı: izomer değiller.');
+    }
+  }
+
+  function treeSVG(cur) {
+    const type = cur.type, list = SUGARS[type];
+    const W = 960, levelY = { 3: 22, 4: 122, 5: 222, 6: 322 }, H = 420;
+    // order leaves by recursive R-then-L children
+    const order = [];
+    const visit = (cfg, n) => {
+      const row = list.find(r => r[1] === n && r[2] === cfg); if (!row) return;
+      order.push(row);
+      for (const side of ['R', 'L']) visit(side + cfg, n + 1);
+    };
+    visit(type === 'aldose' ? 'R' : '', 3);
+    const pos = {};
+    const leaves = order.filter(r => r[1] === 6);
+    leaves.forEach((r, i) => pos[r[0]] = (W / leaves.length) * (i + 0.5));
+    for (let n = 5; n >= 3; n--) order.filter(r => r[1] === n).forEach(r => {
+      const kids = list.filter(k => k[1] === n + 1 && k[2].slice(1) === r[2]);
+      pos[r[0]] = kids.reduce((a, k) => a + pos[k[0]], 0) / kids.length;
+    });
+    const id = identify(cur);
+    let edges = '', nodes = '';
+    for (const r of order) {
+      if (r[1] > 3) {
+        const parent = list.find(p => p[1] === r[1] - 1 && p[2] === r[2].slice(1));
+        edges += `<path class="edge" d="M${pos[parent[0]]},${levelY[r[1] - 1] + 74} C${pos[parent[0]]},${levelY[r[1]] - 10} ${pos[r[0]]},${levelY[r[1] - 1] + 90} ${pos[r[0]]},${levelY[r[1]]}"/>`;
+      }
+      const s = makeSugar(type, r[1], r[2]);
+      const on = id.key === r[0] && cur.n === r[1];
+      const cls = on ? (id.series === 'L' ? 'node mirror' : 'node on') : 'node';
+      const x = pos[r[0]], y = levelY[r[1]];
+      nodes += `<g class="${cls}" data-key="${r[0]}" tabindex="0" role="button" aria-label="D-${nm(r[0])}"><rect x="${x - 50}" y="${y}" width="100" height="74" rx="9"/>${miniFischer(s, x, y + 10, on)}${tx(x, y + 64, 'D-' + nm(r[0]))}</g>`;
+    }
+    return `<svg class="mol tree" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Family tree of D-sugars', 'D-şekerlerin aile ağacı')}">${edges}${nodes}</svg>`;
+  }
+
+  function newQuiz() {
+    const kind = pick(['name', 'name', 'relation', 'dl', 'relation']);
+    const all = [...SUGARS.aldose.filter(r => r[1] >= 4), ...SUGARS.ketose.filter(r => r[1] >= 5)];
+    const fig = (s, w = 260) => { const f = fischerSVG(sugarRows(s), { w, rowH: 38 }); return `<div class="mol-wrap" style="max-width:${w}px">${svgWrap(f.svg, f.w, f.h, tt('Fischer projection', 'Fischer projeksiyonu'))}</div>`; };
+    if (kind === 'name') {
+      const row = pick(all.filter(r => r[1] === 6 || r[1] === 5)), series = Math.random() < 0.25 ? 'L' : 'D';
+      const s = sugarByKey(row[0], series);
+      const pool = shuffle(all.filter(r => r[1] === row[1] && r[0] !== row[0] && SUGARS[s.type].includes(r))).slice(0, 3).map(r => sugarName(sugarByKey(r[0], series)));
+      const answer = sugarName(s);
+      const choices = shuffle([answer, ...pool]);
+      return { text: tt('Which sugar is this?', 'Bu hangi şeker?'), html: fig(s), choices, answer: choices.indexOf(answer),
+        explain: tt(`It is ${answer}. Compare the OH pattern with the family tree above.`, `Bu ${answer}. OH düzenini yukarıdaki aile ağacıyla karşılaştırın.`),
+        hint: tt('Read the OH sides from top to bottom and find the same pattern in the tree. For an L-sugar, mirror every OH first.', 'OH taraflarını yukarıdan aşağıya okuyun ve aynı düzeni ağaçta bulun. L-şekerde önce bütün OH gruplarını aynalayın.') };
+    }
+    if (kind === 'dl') {
+      const row = pick(all), series = Math.random() < 0.5 ? 'L' : 'D', s = sugarByKey(row[0], series);
+      const last = s.n - 1;
+      return { text: tt('Is this a D- or an L-sugar?', 'Bu bir D- mi yoksa L-şeker mi?'), html: fig(s), choices: ['D', 'L'], answer: series === 'D' ? 0 : 1,
+        explain: tt(`Look at C${last}, the stereocentre farthest from the carbonyl: its OH is on the ${series === 'D' ? 'right' : 'left'}.`, `Karbonile en uzak stereomerkez olan C${last} karbonuna bakın: OH grubu ${series === 'D' ? 'sağda' : 'solda'}.`),
+        hint: tt('Only one carbon decides D or L. Which one is it?', 'D/L kararını yalnızca bir karbon verir. Hangisi?') };
+    }
+    const hex = SUGARS.aldose.filter(r => r[1] === 6);
+    const a = sugarByKey(pick(hex)[0]);
+    const kinds = ['epimer', 'enantiomer', 'diastereomer', 'constitutional'];
+    const want = pick(kinds);
+    let b;
+    if (want === 'enantiomer') b = makeSugar('aldose', 6, mirrorCfg(a.cfg));
+    else if (want === 'constitutional') b = sugarByKey('fructose');
+    else {
+      const cands = hex.map(r => sugarByKey(r[0])).filter(x => relate(a, x).kind === (want === 'epimer' ? 'epimers' : 'diastereomers'));
+      b = pick(cands);
+    }
+    const labels = [tt('Epimers', 'Epimer'), tt('Enantiomers', 'Enantiyomer'), tt('Diastereomers (not epimers)', 'Diastereomer (epimer değil)'), tt('Constitutional isomers', 'Yapı izomeri')];
+    const r = relate(a, b);
+    const ans = { epimers: 0, enantiomers: 1, diastereomers: 2, constitutional: 3 }[r.kind];
+    return { text: tt(`How are ${sugarName(a)} (left) and ${sugarName(b)} (right) related?`, `${sugarName(a)} (sol) ile ${sugarName(b)} (sağ) arasındaki ilişki nedir?`),
+      html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px">${fig(a, 250)}${fig(b, 250)}</div>`,
+      choices: labels, answer: ans, explain: relationText(a, b), hint: tt('Compare the two projections carbon by carbon. How many stereocentres differ?', 'İki projeksiyonu karbon karbon karşılaştırın. Kaç stereomerkez farklı?') };
+  }
+
+  function render() {
+    const s = st.s, id = identify(s), stereo = s.cfg.length;
+    const f = fischerSVG(sugarRows(s), { clickable: true, hl: new Set([s.type === 'aldose' ? 1 : 2]) });
+    const ringable = ringOptions(s).length > 0;
+    const pinF = st.pin ? fischerSVG(sugarRows(st.pin), { w: 260, rowH: 34 }) : null;
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Fischer projection', 'Fischer projeksiyonu')}</h2>
+        <p class="small">${tt('Click any stereocentre to swap its H and OH. Horizontal bonds point toward you, vertical bonds away from you.', 'Bir stereomerkeze tıklayarak H ve OH yerini değiştirin. Yatay bağlar size doğru, dikey bağlar sizden uzağa bakar.')}</p></div></div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="${tt('Carbonyl type', 'Karbonil türü')}">
+            <button type="button" data-type="aldose" aria-pressed="${s.type === 'aldose'}">${tt('Aldose', 'Aldoz')}</button>
+            <button type="button" data-type="ketose" aria-pressed="${s.type === 'ketose'}">${tt('Ketose', 'Ketoz')}</button></div>
+          <div class="seg" role="group" aria-label="${tt('Number of carbons', 'Karbon sayısı')}">${[3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${s.n === n}">${n} C</button>`).join('')}</div>
+        </div>
+        <div class="mol-wrap" style="max-width:420px;margin:auto">${svgWrap(f.svg, f.w, f.h, tt('Fischer projection of ', 'Fischer projeksiyonu: ') + sugarName(s))}</div>
+        <div class="toolbar">
+          <button type="button" id="stMirror">${tt('Mirror image', 'Ayna görüntüsü')}</button>
+          <button type="button" id="stPin">${st.pin ? tt('Pin this one instead', 'Bunu sabitle') : tt('Pin to compare', 'Karşılaştırmak için sabitle')}</button>
+          ${st.pin ? `<button type="button" id="stUnpin">${tt('Clear pin', 'Sabitlemeyi kaldır')}</button>` : ''}
+          <button type="button" id="stToRing" ${ringable ? '' : 'disabled'}>${tt('Close it into a ring', 'Halkaya kapat')}</button>
+        </div>
+      </article>
+      <aside class="card">
+        <p class="small muted">${tt('This sugar', 'Bu şeker')}</p>
+        <p class="big-name">${sugarName(s)}</p>
+        <dl class="facts">
+          <dt>${tt('Class', 'Sınıf')}</dt><dd>${cap(sugarClass(s))}</dd>
+          <dt>${tt('Formula', 'Formül')}</dt><dd>${formula(s.n)}</dd>
+          <dt>${tt('Stereocentres', 'Stereomerkez')}</dt><dd>${stereo ? stereoCarbons(s).map(c => 'C' + c).join(', ') : tt('none (achiral)', 'yok (akiral)')}</dd>
+          <dt>${tt('Stereoisomers', 'Stereoizomer')}</dt><dd>${stereo ? `2<sup>${stereo}</sup> = ${2 ** stereo} ${tt(`(${2 ** (stereo - 1)} D and ${2 ** (stereo - 1)} L)`, `(${2 ** (stereo - 1)} D ve ${2 ** (stereo - 1)} L)`)}` : '1'}</dd>
+        </dl>
+        ${stereo ? `<div class="note"><p>${tt(`<b>${id.series}-series:</b> the OH on C${s.n - 1}, the stereocentre farthest from the carbonyl, is on the ${id.series === 'D' ? 'right' : 'left'}.`, `<b>${id.series} serisi:</b> karbonile en uzak stereomerkez olan C${s.n - 1} üzerindeki OH ${id.series === 'D' ? 'sağda' : 'solda'}.`)}</p></div>` : `<div class="note"><p>${tt('Dihydroxyacetone has no stereocentre, so it has no D or L form.', 'Dihidroksiasetonun stereomerkezi yoktur, bu yüzden D veya L formu yoktur.')}</p></div>`}
+        ${st.pin ? `<p class="label">${tt('Pinned for comparison', 'Karşılaştırma için sabitlenen')}: ${sugarName(st.pin)}</p>
+          <div class="mol-wrap" style="max-width:220px">${svgWrap(pinF.svg, pinF.w, pinF.h, sugarName(st.pin))}</div>
+          <div class="prompt"><p>${relationText(st.pin, s)}</p></div>` :
+          `<div class="prompt"><p>${tt('Try it: pin D-glucose, then flip only C2. Then flip only C4. Then press Mirror image.', 'Deneyin: D-glukozu sabitleyin, sonra yalnızca C2’yi çevirin. Sonra yalnızca C4’ü. Sonra Ayna görüntüsü’ne basın.')}</p></div>`}
+      </aside>
+      <article class="card full">
+        <div class="card-head"><div><h2>${s.type === 'aldose' ? tt('The D-aldose family', 'D-aldoz ailesi') : tt('The D-ketose family', 'D-ketoz ailesi')}</h2>
+        <p class="small">${tt('Each step down adds one carbon with a new stereocentre next to the carbonyl (the Kiliani–Fischer synthesis). Small ticks show which side each OH points to. Click a sugar to load it.', 'Her alt basamakta karbonilin yanına yeni bir stereomerkezli karbon eklenir (Kiliani–Fischer sentezi). Küçük çizgiler her OH grubunun hangi tarafta olduğunu gösterir. Yüklemek için bir şekere tıklayın.')}</p></div>
+        ${id.series === 'L' ? `<p class="small"><span class="chip" style="border-color:var(--amber);color:var(--amber)">L</span> ${tt('Your sugar is the mirror image of the dashed card.', 'Şekeriniz kesikli çerçeveli kartın ayna görüntüsüdür.')}</p>` : ''}</div>
+        <div style="overflow-x:auto"><div style="min-width:760px">${treeSVG(s)}</div></div>
+      </article>
+      <article class="card full" id="stQuiz"><h2>${tt('Check yourself', 'Kendinizi sınayın')}</h2><div class="quiz"></div></article>
+    </div>`;
+    const R = root();
+    $$('[data-type]', R).forEach(b => b.onclick = () => { setSugar(b.dataset.type, st.s.n); });
+    $$('[data-n]', R).forEach(b => b.onclick = () => { setSugar(st.s.type, +b.dataset.n); });
+    const flip = c => { const i = c - (st.s.type === 'aldose' ? 2 : 3); const cfg = st.s.cfg.split(''); cfg[i] = cfg[i] === 'R' ? 'L' : 'R'; st.s = makeSugar(st.s.type, st.s.n, cfg.join('')); render(); const el = $(`.hit[data-c="${c}"]`, R); el && el.focus(); };
+    $$('.hit', R).forEach(h => { h.onclick = () => flip(+h.dataset.c); h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(+h.dataset.c); } }; });
+    $$('.node', R).forEach(g => { const go = () => { st.s = sugarByKey(g.dataset.key); render(); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+    $('#stMirror').onclick = () => { st.s = makeSugar(s.type, s.n, mirrorCfg(s.cfg)); render(); };
+    $('#stPin').onclick = () => { st.pin = st.s; render(); };
+    if ($('#stUnpin')) $('#stUnpin').onclick = () => { st.pin = null; render(); };
+    $('#stToRing').onclick = () => { window.ringsLoad && window.ringsLoad(st.s); showTab('rings'); };
+    if (!st.quiz) st.quiz = newQuiz();
+    const nextQ = () => { st.quiz = newQuiz(); drawQuiz(); };
+    const drawQuiz = () => quizBlock($('#stQuiz .quiz'), st.quiz, nextQ);
+    drawQuiz();
+  }
+  function setSugar(type, n) {
+    const list = SUGARS[type].filter(r => r[1] === n);
+    const pref = { aldose: { 3: 'glyceraldehyde', 4: 'erythrose', 5: 'ribose', 6: 'glucose' }, ketose: { 3: 'dihydroxyacetone', 4: 'erythrulose', 5: 'ribulose', 6: 'fructose' } }[type][n];
+    st.s = sugarByKey(pref || list[0][0]); render();
+  }
+  registerModule({ id: 'structures', render: () => { st.quiz = null; render(); } });
+})();
+
+// ---------- Module 2: Ring closure, Haworth and chair ----------
+(() => {
+  const PRESETS = [['glucose', 'D'], ['galactose', 'D'], ['mannose', 'D'], ['xylose', 'D'], ['ribose', 'D'], ['fructose', 'D'], ['glucose', 'L']];
+  const st = { s: sugarByKey('glucose'), ring: 'pyranose', anomer: 'beta', step: 0, flip: null, custom: null };
+  const root = () => $('#rings');
+  window.ringsLoad = s => {
+    st.s = s; st.ring = ringOptions(s)[0]; st.step = 0; st.flip = null;
+    const id = identify(s);
+    if (!PRESETS.some(([k, ser]) => k === id.key && ser === id.series)) st.custom = s;
+    render();
+  };
+  const anomC = () => st.s.type === 'aldose' ? 1 : 2;
+  const closeC = () => anomC() + (st.ring === 'pyranose' ? 4 : 3);
+  const stepsFor = () => st.ring === 'pyranose' ? 5 : 4;
+
+  function arrowPath(from, to) {
+    const mx = (from.x + to.x) / 2 + 10, my = Math.min(from.y, to.y) - 30;
+    return `<path class="arrow" d="M${from.x + 8},${from.y - 8} Q${mx},${my} ${to.x - 6},${to.y - 12}" marker-end="url(#ah)"/>`;
+  }
+  const defs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b7a6b"/></marker></defs>`;
+
+  function drawing() {
+    const s = st.s, a = anomC(), c = closeC(), step = st.step;
+    const name = sugarName(s);
+    if (step === 0) {
+      const f = fischerSVG(sugarRows(s), { hl: new Set([a, c]) });
+      return `<div class="mol-wrap" style="max-width:380px;margin:auto">${svgWrap(f.svg, f.w, f.h, tt('Fischer projection of ', 'Fischer projeksiyonu: ') + name)}</div>`;
+    }
+    if (step === 1) return `<div class="mol-wrap">${tippedSVG(s, { hl: new Set([a, c]), label: tt('Chain laid on its side', 'Yan yatırılmış zincir') })}</div>`;
+    const atoms = ringAtoms(s, st.ring, st.anomer);
+    if (step === 2) {
+      const open = ringAtoms(s, st.ring, 'alpha'); // carbonyl drawn on the down side, other group up
+      const h = haworth(open, st.ring, { open: true, nums: true, carbonylSide: open[1].up === 'OH' ? 'up' : 'down', hl: new Set([a, c]) });
+      const ap = h.P[1];
+      return `<div class="mol-wrap fade-in"><svg class="mol" viewBox="0 0 300 262" role="img" aria-label="${tt('Open chain bent into ring shape; the oxygen attacks the carbonyl carbon', 'Halka şekline bükülmüş açık zincir; oksijen karbonil karbonuna saldırır')}">${defs}${h.svg}${arrowPath(h.anchors.O, { x: ap[0], y: ap[1] })}</svg></div>`;
+    }
+    const hlGroup = new Set(['C' + a + (atoms[1].up === 'OH' ? 'up' : 'down')]);
+    if (step === 3 || st.ring === 'furanose') {
+      const h = haworth(atoms, st.ring, { nums: true, newBond: true, hlGroup, hl: new Set([a]) });
+      return `<div class="mol-wrap fade-in">${svgWrap(h.svg, 300, 262, ringName(s, st.ring, st.anomer, LANG) + ' (Haworth)')}</div>`;
+    }
+    const flip = currentFlip(atoms);
+    const as = chairAssign(atoms, flip);
+    return `<div class="mol-wrap fade-in">${chairSVG(as, { nums: true, markAxial: true, hl: new Set([a]), label: ringName(s, st.ring, st.anomer, LANG) + ' ' + chairLabel(atoms, flip) })}</div>`;
+  }
+  // Default chair: the one with fewer bulky axial groups (CH2OH counts double).
+  function currentFlip(atoms) {
+    if (st.flip !== null) return st.flip;
+    const score = f => bulkyAxial(chairAssign(atoms, f)).reduce((t, g) => t + (g.group === 'OH' ? 1 : 2.5), 0);
+    return score(true) < score(false);
+  }
+
+  function explain() {
+    const s = st.s, a = anomC(), c = closeC(), name = sugarName(s);
+    const isAld = s.type === 'aldose', D = seriesOf(s) === 'D';
+    const carbonyl = isAld ? tt('aldehyde', 'aldehit') : tt('ketone', 'keton');
+    const product = isAld ? tt('hemiacetal', 'hemiasetal') : tt('hemiketal', 'hemiketal');
+    const ringWord = st.ring === 'pyranose' ? tt('six-membered pyranose ring (like pyran)', 'altı üyeli piranoz halkası (piran gibi)') : tt('five-membered furanose ring (like furan)', 'beş üyeli furanoz halkası (furan gibi)');
+    const atoms = ringAtoms(s, st.ring, st.anomer);
+    switch (st.step) {
+      case 0: return [tt('1. Find the two partners', '1. İki eşi bulun'),
+        tt(`In open-chain ${name} the carbonyl is the ${carbonyl} at C${a}. The hydroxyl on C${c} will become the ring oxygen. The ring will be a ${ringWord}.`,
+          `Açık zincirli ${name}’da karbonil, C${a} üzerindeki ${carbonyl} grubudur. C${c} üzerindeki hidroksil halka oksijeni olacak. Halka, ${ringWord} olacak.`)];
+      case 1: return [tt('2. Lay the chain on its side', '2. Zinciri yan yatırın'),
+        tt('Turn the Fischer projection 90° clockwise so that C1 is on the right. Every group that was on the right now points down; every group on the left now points up. This is the rule you use to draw Haworth projections.',
+          'Fischer projeksiyonunu saat yönünde 90° çevirin; C1 sağa gelsin. Sağdaki her grup artık aşağı, soldaki her grup yukarı bakar. Haworth projeksiyonu çizerken bu kuralı kullanırsınız.')];
+      case 2: return [tt('3. Bend the chain and attack', '3. Zinciri bükün ve saldırın'),
+        tt(`Curl the chain into a ring. ${c === s.n - 1 ? `Rotating around the C${c - 1}–C${c} bond brings the C${c} oxygen next to C${a} and swings the terminal CH₂OH ${D ? 'up' : 'down'}.` : `The C${c} oxygen now sits next to C${a}.`} A lone pair on that oxygen attacks the carbonyl carbon (arrow). Proton transfers complete the reaction.`,
+          `Zinciri halka şeklinde kıvırın. ${c === s.n - 1 ? `C${c - 1}–C${c} bağı etrafında dönme, C${c} oksijenini C${a} yanına getirir ve uçtaki CH₂OH grubunu ${D ? 'yukarı' : 'aşağı'} çevirir.` : `C${c} oksijeni artık C${a} yanında.`} Bu oksijenin ortaklanmamış elektron çifti karbonil karbonuna saldırır (ok). Proton aktarımları tepkimeyi tamamlar.`)];
+      case 3: {
+        const up = atoms[1].up === 'OH';
+        return [tt(`4. A new stereocentre: the ${product}`, `4. Yeni bir stereomerkez: ${product}`),
+          tt(`C${a} is now the <b>anomeric carbon</b>. The carbonyl was flat, so the oxygen could attack either face. The new OH on C${a} points ${up ? 'up' : 'down'}: ${st.anomer === 'alpha' ? 'α means it is on the opposite face from the reference CH₂OH group' : 'β means it is on the same face as the reference CH₂OH group'}. Switch between α and β above.`,
+            `C${a} artık <b>anomerik karbon</b>. Karbonil düzlemsel olduğundan oksijen iki yüzden de saldırabilir. C${a} üzerindeki yeni OH ${up ? 'yukarı' : 'aşağı'} bakıyor: ${st.anomer === 'alpha' ? 'α, OH grubunun referans CH₂OH grubuyla zıt yüzde olduğunu gösterir' : 'β, OH grubunun referans CH₂OH grubuyla aynı yüzde olduğunu gösterir'}. Yukarıdan α ve β arasında geçiş yapın.`)];
+      }
+      case 4: {
+        const conf = l => l.replace(/^(\d)C(\d)$/, (m, a, b) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[a] + 'C' + '₀₁₂₃₄₅₆₇₈₉'[b]);
+        const flip = currentFlip(atoms), as = chairAssign(atoms, flip), ax = bulkyAxial(as), lab = conf(chairLabel(atoms, flip));
+        const other = conf(chairLabel(atoms, !flip)), axOther = bulkyAxial(chairAssign(atoms, !flip));
+        const list = g => g.length ? g.map(x => `${x.group} (C${x.num})`).join(', ') : tt('none', 'yok');
+        return [tt('5. The real shape: a chair', '5. Gerçek şekil: sandalye'),
+          tt(`The pyranose ring is not flat. In the <b>${lab}</b> chair, bulky groups in axial positions (orange) are: <b>${list(ax)}</b>. In the other chair (${other}) they would be: ${list(axOther)}. Axial groups crowd each other, so the chair with fewer of them is favoured.${identify(s).key === 'glucose' && D && st.anomer === 'beta' ? ' β-D-Glucopyranose is the only D-aldohexose with every bulky group equatorial, which helps explain why it is the most common sugar.' : ''}`,
+            `Piranoz halkası düz değildir. <b>${lab}</b> sandalyesinde aksiyal konumdaki hacimli gruplar (turuncu): <b>${list(ax)}</b>. Diğer sandalyede (${other}) şunlar olurdu: ${list(axOther)}. Aksiyal gruplar birbirini sıkıştırır; bu yüzden daha az aksiyal grubu olan sandalye tercih edilir.${identify(s).key === 'glucose' && D && st.anomer === 'beta' ? ' β-D-Glukopiranoz, hacimli gruplarının hepsi ekvatoryal olan tek D-aldoheksozdur; en yaygın şeker olmasının bir nedeni budur.' : ''}`)];
+      }
+    }
+  }
+
+  function render() {
+    const s = st.s, id = identify(s);
+    const opts = ringOptions(s);
+    if (!opts.includes(st.ring)) st.ring = opts[0];
+    if (st.step >= stepsFor()) st.step = stepsFor() - 1;
+    const [title, text] = explain();
+    const stepNames = [tt('Open chain', 'Açık zincir'), tt('On its side', 'Yan yatmış'), tt('Ring closes', 'Halka kapanıyor'), 'Haworth', tt('Chair', 'Sandalye')].slice(0, stepsFor());
+    const presetBtns = PRESETS.map(([k, ser]) => { const p = sugarByKey(k, ser); const on = identify(s).key === k && identify(s).series === ser; return `<button type="button" data-k="${k}" data-ser="${ser}" aria-pressed="${on}">${sugarName(p)}</button>`; }).join('')
+      + (st.custom ? `<button type="button" data-custom aria-pressed="${s === st.custom}">${sugarName(st.custom)}</button>` : '');
+    const atoms = ringAtoms(s, st.ring, st.anomer);
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('From chain to ring', 'Zincirden halkaya')}</h2>
+        <p class="small">${tt('Follow the steps. The carbonyl carbon and the carbon whose oxygen closes the ring are shaded.', 'Adımları izleyin. Karbonil karbonu ve oksijeni halkayı kapatan karbon gölgelidir.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Sugar', 'Şeker')}">${presetBtns}</div>
+        <div class="toolbar tight">
+          ${opts.length > 1 ? `<div class="seg" role="group" aria-label="${tt('Ring size', 'Halka büyüklüğü')}">${opts.map(r => `<button type="button" data-ring="${r}" aria-pressed="${st.ring === r}">${r === 'pyranose' ? tt('Pyranose (6)', 'Piranoz (6)') : tt('Furanose (5)', 'Furanoz (5)')}</button>`).join('')}</div>` : ''}
+          <div class="seg" role="group" aria-label="${tt('Anomer', 'Anomer')}"><button type="button" data-an="alpha" aria-pressed="${st.anomer === 'alpha'}" ${st.step < 3 ? 'disabled' : ''}>α</button><button type="button" data-an="beta" aria-pressed="${st.anomer === 'beta'}" ${st.step < 3 ? 'disabled' : ''}>β</button></div>
+          ${st.step === 4 && st.ring === 'pyranose' ? `<button type="button" id="rgFlip">${tt('Flip the chair', 'Sandalyeyi çevir')}</button>` : ''}
+        </div>
+        <div class="steps" role="group" aria-label="${tt('Steps', 'Adımlar')}">${stepNames.map((n, i) => `<button type="button" data-step="${i}" aria-pressed="${st.step === i}">${i + 1}. ${n}</button>`).join('')}</div>
+        ${drawing()}
+        <div class="toolbar"><button type="button" id="rgBack" ${st.step === 0 ? 'disabled' : ''}>${tt('Back', 'Geri')}</button><button type="button" class="primary" id="rgNext" ${st.step === stepsFor() - 1 ? 'disabled' : ''}>${tt('Next step', 'Sonraki adım')}</button></div>
+        <div class="legend"><span><i style="background:#d8efe8"></i>${tt('Reacting carbons', 'Tepkimeye giren karbonlar')}</span><span><i style="background:#0b7a6b"></i>${tt('New O–C bond', 'Yeni O–C bağı')}</span>${st.step === 4 ? `<span><i style="background:#c2410c"></i>${tt('Bulky axial group', 'Hacimli aksiyal grup')}</span>` : ''}</div>
+      </article>
+      <aside class="card">
+        <p class="small muted">${st.step >= 3 ? tt('Ring form', 'Halka formu') : tt('Open chain', 'Açık zincir')}</p>
+        <p class="big-name">${st.step >= 3 ? ringName(s, st.ring, st.anomer, LANG).replace(/^(.)-(.)-(.)/, (m, g, ser, c) => g + '-' + ser + '-' + c.toUpperCase()) : sugarName(s)}</p>
+        <h3 style="margin-top:12px">${title}</h3><p>${text}</p>
+        <div class="note"><p><b>${tt('Rule for Haworth drawings', 'Haworth çizim kuralı')}</b></p><p>${tt('Right in Fischer → down in Haworth. In D-sugars the CH₂OH on the last ring carbon points up; α puts the anomeric OH down, β puts it up.', 'Fischer’de sağ → Haworth’ta aşağı. D-şekerlerde son halka karbonundaki CH₂OH yukarı bakar; α anomerik OH’yi aşağı, β yukarı koyar.')}</p></div>
+        <details><summary>${tt('Why do sugars cyclize?', 'Şekerler neden halka kapatır?')}</summary><p>${tt('Five- and six-membered rings have little ring strain, and the reacting groups are on the same molecule, so ring closure is fast and favoured. In water, D-glucose is more than 99% cyclic; the open chain is below 0.02%.', 'Beş ve altı üyeli halkalarda halka gerginliği azdır ve tepkimeye giren gruplar aynı moleküldedir; bu yüzden halka kapanması hızlı ve elverişlidir. Suda D-glukozun %99’dan fazlası halkalıdır; açık zincir %0,02’nin altındadır.')}</p></details>
+      </aside>
+      <article class="card full" id="rgQuiz"><h2>${tt('Check yourself', 'Kendinizi sınayın')}</h2><div class="quiz"></div></article>
+    </div>`;
+    const R = root();
+    $$('[data-k]', R).forEach(b => b.onclick = () => { st.s = sugarByKey(b.dataset.k, b.dataset.ser); st.ring = ringOptions(st.s)[0]; st.flip = null; render(); });
+    $$('[data-custom]', R).forEach(b => b.onclick = () => { st.s = st.custom; st.flip = null; render(); });
+    $$('[data-ring]', R).forEach(b => b.onclick = () => { st.ring = b.dataset.ring; st.flip = null; render(); });
+    $$('[data-an]', R).forEach(b => b.onclick = () => { st.anomer = b.dataset.an; st.flip = null; render(); });
+    $$('[data-step]', R).forEach(b => b.onclick = () => { st.step = +b.dataset.step; render(); });
+    $('#rgBack').onclick = () => { st.step--; render(); $('#rgBack').disabled || $('#rgBack').focus(); };
+    $('#rgNext').onclick = () => { st.step++; render(); ($('#rgNext').disabled ? $('#rgBack') : $('#rgNext')).focus(); };
+    if ($('#rgFlip')) $('#rgFlip').onclick = () => { st.flip = !currentFlip(atoms); render(); $('#rgFlip').focus(); };
+    drawQuiz();
+  }
+
+  let quiz = null;
+  function newQuiz() {
+    const kind = pick(['anomer', 'anomer', 'carbon', 'axial', 'ringsize']);
+    const pool = [['glucose', 'pyranose'], ['galactose', 'pyranose'], ['mannose', 'pyranose'], ['fructose', 'furanose'], ['ribose', 'furanose']];
+    const [k, ring] = pick(pool), s = sugarByKey(k), an = pick(['alpha', 'beta']);
+    const atoms = ringAtoms(s, ring, an);
+    const h = haworth(atoms, ring, { nums: kind !== 'carbon' });
+    const fig = `<div class="mol-wrap" style="max-width:320px">${svgWrap(h.svg, 300, 262, 'Haworth')}</div>`;
+    if (kind === 'anomer') return { text: tt('Is this the α or the β anomer?', 'Bu α mı yoksa β anomer mi?'), html: fig, choices: ['α', 'β'], answer: an === 'alpha' ? 0 : 1,
+      explain: tt(`The anomeric OH is ${an === 'alpha' ? 'trans to (opposite face from)' : 'cis to (same face as)'} the CH₂OH on the last ring carbon: ${ringName(s, ring, an, 'en')}.`, `Anomerik OH, son halka karbonundaki CH₂OH grubuna göre ${an === 'alpha' ? 'trans (zıt yüzde)' : 'cis (aynı yüzde)'}: ${ringName(s, ring, an, 'tr')}.`),
+      hint: tt('Find the carbon bonded to two oxygens, then compare its OH with the CH₂OH group on the other side of the ring oxygen.', 'İki oksijene bağlı karbonu bulun, sonra OH grubunu halka oksijeninin öbür yanındaki CH₂OH grubuyla karşılaştırın.') };
+    if (kind === 'carbon') {
+      const a = s.type === 'aldose' ? 1 : 2;
+      return { text: tt('Which carbon is the anomeric carbon (the former carbonyl carbon)?', 'Anomerik karbon (eski karbonil karbonu) hangisi?'), html: fig, choices: ['C1', 'C2', 'C3', 'C4', 'C5'], answer: a - 1,
+        explain: tt(`C${a}: it is bonded to the ring oxygen and to an OH group. ${a === 2 ? 'Fructose is a ketose, so its carbonyl was at C2.' : 'Aldoses carry the carbonyl at C1.'}`, `C${a}: hem halka oksijenine hem de bir OH grubuna bağlı. ${a === 2 ? 'Fruktoz bir ketozdur; karbonili C2’deydi.' : 'Aldozlarda karbonil C1’dedir.'}`),
+        hint: tt('Look for the ring carbon bonded to two oxygen atoms.', 'İki oksijen atomuna bağlı halka karbonunu arayın.') };
+    }
+    if (kind === 'ringsize') return { text: tt('What kind of ring is this?', 'Bu ne tür bir halka?'), html: fig, choices: [tt('Pyranose', 'Piranoz'), tt('Furanose', 'Furanoz')], answer: ring === 'pyranose' ? 0 : 1,
+      explain: tt(`It has ${ring === 'pyranose' ? 'five carbons and one oxygen (six atoms)' : 'four carbons and one oxygen (five atoms)'} in the ring.`, `Halkada ${ring === 'pyranose' ? 'beş karbon ve bir oksijen (altı atom)' : 'dört karbon ve bir oksijen (beş atom)'} var.`) };
+    const gal = sugarByKey(pick(['glucose', 'galactose', 'mannose'])), an2 = pick(['alpha', 'beta']);
+    const ax = bulkyAxial(chairAssign(ringAtoms(gal, 'pyranose', an2), false)).length;
+    const fig2 = `<div class="mol-wrap" style="max-width:380px">${chairSVG(chairAssign(ringAtoms(gal, 'pyranose', an2), false), { nums: true, label: '4C1' })}</div>`;
+    return { text: tt(`How many OH or CH₂OH groups are axial in this ⁴C₁ chair of ${ringName(gal, 'pyranose', an2, 'en')}?`, `${ringName(gal, 'pyranose', an2, 'tr')} için bu ⁴C₁ sandalyesinde kaç OH veya CH₂OH grubu aksiyal?`), html: fig2,
+      choices: ['0', '1', '2', '3'], answer: ax, explain: tt('Axial bonds run straight up or down, parallel to the ring axis.', 'Aksiyal bağlar halka eksenine paralel, dümdüz yukarı veya aşağı uzanır.'), hint: tt('Ignore H atoms. Count only the vertical bonds that carry OH or CH₂OH.', 'H atomlarını saymayın. Yalnızca OH veya CH₂OH taşıyan dikey bağları sayın.') };
+  }
+  function drawQuiz() { if (!quiz) quiz = newQuiz(); quizBlock($('#rgQuiz .quiz'), quiz, () => { quiz = newQuiz(); drawQuiz(); }); }
+  registerModule({ id: 'rings', render: () => { quiz = null; render(); } });
+})();
+
+// ---------- Module 3: Mutarotation of D-glucose ----------
+(() => {
+  const TMAX = 360, N = 48;
+  const st = { start: 'alpha', t: 0, running: false, speed: 15, both: false, mol: [], last: 0, raf: 0, answer: '' };
+  const root = () => $('#muta');
+  const fA0 = () => st.start === 'alpha' ? 1 : 0;
+  function resetMolecules() { st.mol = Array.from({ length: N }, (_, i) => ({ a: st.start === 'alpha', flash: 0, x: 0, y: 0 })); }
+  resetMolecules();
+
+  function tubeSVG() {
+    const s = mutaState(fA0(), st.t);
+    const obs = s.rot * 0.1; // l = 1 dm, c = 0.10 g/mL
+    const W = 760, H = 210;
+    let g = '';
+    // light path
+    g += `<line x1="60" y1="105" x2="700" y2="105" stroke="#f5c84c" stroke-width="10" stroke-linecap="round" opacity=".45"/>`;
+    g += `<circle cx="44" cy="105" r="22" fill="#fde68a" stroke="#c99a1e" stroke-width="2"/>` + tx(44, 150, tt('Na lamp', 'Na lambası'), 'cap');
+    g += `<rect x="104" y="66" width="12" height="78" rx="3" fill="#cfe3dc" stroke="#6b8f84"/>` + tx(110, 160, tt('Polarizer', 'Polarizör'), 'cap');
+    g += `<rect x="150" y="62" width="410" height="86" rx="43" fill="#eef6fb" stroke="#7aa6bf" stroke-width="2"/>` + tx(355, 170, tt('Sample tube, 1 dm · 0.10 g/mL D-glucose', 'Örnek tüpü, 1 dm · 0,10 g/mL D-glukoz'), 'cap');
+    st.mol.forEach((m, i) => {
+      const col = i % 12, row = Math.floor(i / 12);
+      const x = 190 + col * 30 + (row % 2) * 12, y = 80 + row * 17;
+      const color = m.flash > 0 ? '#c2410c' : m.a ? '#7c3aed' : '#0b7a6b';
+      if (m.flash > 0) g += `<path d="M${x - 7},${y} l4,-5 h6 l4,5" fill="none" stroke="${color}" stroke-width="1.8"/>`;
+      else g += `<polygon points="${[0, 1, 2, 3, 4, 5].map(k => (x + 7 * Math.cos(Math.PI / 3 * k)).toFixed(1) + ',' + (y + 5 * Math.sin(Math.PI / 3 * k)).toFixed(1)).join(' ')}" fill="${color}" opacity=".85"/><line x1="${x + 7}" y1="${y}" x2="${x + 7}" y2="${y + (m.a ? 7 : -7)}" stroke="${color}" stroke-width="1.6"/>`;
+    });
+    // analyzer dial
+    const cx = 660, cy = 105, r = 42;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#6b8f84" stroke-width="2"/>`;
+    for (let d = 0; d <= 12; d += 2) { const a = (-90 + d * 6) * Math.PI / 180; g += ln(cx + (r - 7) * Math.cos(a), cy + (r - 7) * Math.sin(a), cx + r * Math.cos(a), cy + r * Math.sin(a), 'b thin'); }
+    const a = (-90 + obs * 6) * Math.PI / 180;
+    g += `<line x1="${cx}" y1="${cy}" x2="${(cx + (r - 6) * Math.cos(a)).toFixed(1)}" y2="${(cy + (r - 6) * Math.sin(a)).toFixed(1)}" stroke="#b42318" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#b42318"/>`;
+    g += tx(cx, 162, tt('Analyzer', 'Analizör'), 'cap') + tx(cx, 182, fmt(obs, 2) + '°', '');
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Polarimeter. Observed rotation', 'Polarimetre. Gözlenen çevirme')} ${fmt(obs, 2)}°">${g}</svg>`;
+  }
+
+  function graphSVG() {
+    const W = 760, H = 280, L = 58, R = 20, T = 16, B = 44;
+    const xs = t => L + (W - L - R) * t / TMAX, ys = v => T + (H - T - B) * (1 - v / 120);
+    let g = '';
+    for (let v = 0; v <= 120; v += 20) g += ln(L, ys(v), W - R, ys(v), 'b thin', 'opacity=".35"') + tx(L - 12, ys(v), String(v), 'cap', 'style="text-anchor:end"');
+    for (let t = 0; t <= TMAX; t += 60) g += tx(xs(t), H - B + 16, String(t), 'cap');
+    g += tx((L + W - R) / 2, H - 8, tt('Time (min)', 'Zaman (dk)'), 'cap') + `<text x="16" y="${(T + H - B) / 2}" class="cap" transform="rotate(-90 16 ${(T + H - B) / 2})">[α]D (°)</text>`;
+    g += ln(L, ys(MUTA.rotEq), W - R, ys(MUTA.rotEq), 'b dash', 'stroke="#a45b24" style="stroke:#a45b24"') + tx(W - R - 4, ys(MUTA.rotEq) - 10, tt('equilibrium +52.7°', 'denge +52,7°'), 'cap', 'style="text-anchor:end"');
+    const curve = (f0, upto) => { let d = ''; for (let t = 0; t <= upto + 0.01; t += 3) d += (d ? 'L' : 'M') + xs(t).toFixed(1) + ',' + ys(mutaState(f0, Math.min(t, upto)).rot).toFixed(1); return d; };
+    if (st.both) g += `<path d="${curve(1 - fA0(), TMAX)}" fill="none" stroke="${st.start === 'alpha' ? '#0b7a6b' : '#7c3aed'}" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>`;
+    g += `<path d="${curve(fA0(), st.t)}" fill="none" stroke="${st.start === 'alpha' ? '#7c3aed' : '#0b7a6b'}" stroke-width="3"/>`;
+    const now = mutaState(fA0(), st.t);
+    g += `<circle cx="${xs(st.t)}" cy="${ys(now.rot)}" r="5" fill="#172f2d"/>`;
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Specific rotation against time', 'Zamana karşı özgül çevirme')}">${g}</svg>`;
+  }
+
+  function readout() {
+    const s = mutaState(fA0(), st.t);
+    return `<div class="metrics">
+      <div class="metric">${tt('Time', 'Zaman')}<strong>${st.t.toFixed(0)} ${tt('min', 'dk')}</strong></div>
+      <div class="metric">[α]D<strong>${fmt(s.rot)}°</strong></div>
+      <div class="metric">${tt('Observed rotation', 'Gözlenen çevirme')}<strong>${fmt(s.rot * 0.1, 2)}°</strong></div></div>
+      <p class="label">${tt('Composition of the solution', 'Çözeltinin bileşimi')}</p>
+      <div class="bar"><span style="width:${(s.fA * 100).toFixed(1)}%;background:#7c3aed">${s.fA > 0.12 ? 'α ' + (s.fA * 100).toFixed(0) + '%' : ''}</span><span style="width:${(s.fB * 100).toFixed(1)}%;background:#0b7a6b">${s.fB > 0.12 ? 'β ' + (s.fB * 100).toFixed(0) + '%' : ''}</span></div>
+      <p class="small">${tt('Open chain: below 0.02% at any moment, too little to show.', 'Açık zincir: her an %0,02’nin altında, gösterilemeyecek kadar az.')}</p>`;
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - (st.last || now)) / 1000); st.last = now;
+    const dtMin = dt * st.speed;
+    st.t = Math.min(TMAX, st.t + dtMin);
+    const pAB = 1 - Math.exp(-MUTA.kAB * dtMin), pBA = 1 - Math.exp(-MUTA.kBA * dtMin);
+    for (const m of st.mol) {
+      if (m.flash > 0) { m.flash -= dt; continue; }
+      if (m.a ? Math.random() < pAB : Math.random() < pBA) { m.a = !m.a; m.flash = reduceMotion() ? 0 : 0.35; }
+    }
+    paint();
+    if (st.t >= TMAX) { st.running = false; render(); return; }
+    st.raf = requestAnimationFrame(tick);
+  }
+  function paint() {
+    const R = root(); if (!R || !$('#mtTube', R)) return;
+    $('#mtTube', R).innerHTML = tubeSVG(); $('#mtGraph', R).innerHTML = graphSVG(); $('#mtRead', R).innerHTML = readout();
+  }
+  function stop() { st.running = false; cancelAnimationFrame(st.raf); }
+
+  function render() {
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Watch the rotation change', 'Çevirmenin değişimini izleyin')}</h2>
+        <p class="small">${tt('Dissolve one pure anomer of D-glucose in water and follow its optical rotation. Each hexagon is a glucose molecule: purple α (anomeric OH down), green β (OH up); orange marks a ring that has just opened and closed again.', 'D-glukozun saf bir anomerini suda çözün ve optik çevirmesini izleyin. Her altıgen bir glukoz molekülüdür: mor α (anomerik OH aşağı), yeşil β (OH yukarı); turuncu, az önce açılıp yeniden kapanan bir halkayı gösterir.')}</p></div></div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="${tt('Dissolve', 'Çözülen')}"><button type="button" data-start="alpha" aria-pressed="${st.start === 'alpha'}">${tt('Dissolve α', 'α çöz')}</button><button type="button" data-start="beta" aria-pressed="${st.start === 'beta'}">${tt('Dissolve β', 'β çöz')}</button></div>
+          <button type="button" class="primary" id="mtPlay">${st.running ? tt('Pause', 'Duraklat') : st.t > 0 && st.t < TMAX ? tt('Continue', 'Devam et') : tt('Start', 'Başlat')}</button>
+          <button type="button" id="mtReset">${tt('Rewind', 'Başa sar')}</button>
+          <div class="seg" role="group" aria-label="${tt('Speed', 'Hız')}">${[5, 15, 45].map(v => `<button type="button" data-speed="${v}" aria-pressed="${st.speed === v}">${v} ${tt('min/s', 'dk/sn')}</button>`).join('')}</div>
+        </div>
+        <div class="mol-wrap" id="mtTube"></div>
+        <div class="mol-wrap" id="mtGraph" style="margin-top:10px"></div>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="mtBoth" ${st.both ? 'checked' : ''}> ${tt('Also show the curve for the other anomer (dashed)', 'Diğer anomerin eğrisini de göster (kesikli)')}</label>
+      </article>
+      <aside class="card">
+        <div id="mtRead"></div>
+        <div class="note"><p>${tt('<b>Why does the rotation change?</b> The anomeric carbon is a hemiacetal. The ring opens to the aldehyde for a moment and can close again on either face, so α and β interconvert until about 36% α and 64% β remain. β is favoured because its anomeric OH is equatorial.', '<b>Çevirme neden değişiyor?</b> Anomerik karbon bir hemiasetaldir. Halka bir anlığına aldehite açılır ve iki yüzden de yeniden kapanabilir; böylece α ve β, yaklaşık %36 α ve %64 β kalana dek birbirine dönüşür. β tercih edilir, çünkü anomerik OH’si ekvatoryaldir.')}</p></div>
+        <div class="prompt"><p><b>${tt('Measure the rate', 'Hızı ölçün')}</b></p><p>${tt('Run the experiment and find the time when [α]D has gone half-way from its starting value to +52.7°. That is the half-life t½. Then k = ln 2 / t½.', 'Deneyi çalıştırın ve [α]D değerinin başlangıçtan +52,7°’ye giden yolun yarısına geldiği zamanı bulun. Bu yarılanma süresidir (t½). Sonra k = ln 2 / t½.')}</p>
+          <div class="toolbar tight"><label class="small">t½ (${tt('min', 'dk')}) <input type="number" id="mtHalf" min="1" max="300" step="1" style="width:90px" value="${st.answer}"></label><button type="button" id="mtCheck">${tt('Check', 'Kontrol et')}</button></div>
+          <p class="status small" id="mtFeedback" role="status"></p></div>
+        <details><summary>${tt('Model and sources', 'Model ve kaynaklar')}</summary>
+          <p>${tt('Specific rotations: α-D-glucopyranose +112.2°, β +18.7°, equilibrium +52.7° (textbook values). The equilibrium fractions follow from these numbers: 36.4% α, 63.6% β; the open chain (below 0.02%) is ignored.', 'Özgül çevirmeler: α-D-glukopiranoz +112,2°, β +18,7°, denge +52,7° (ders kitabı değerleri). Denge oranları bu sayılardan çıkar: %36,4 α, %63,6 β; açık zincir (%0,02’nin altında) hesaba katılmaz.')}</p>
+          <p>${tt('Rate: first-order approach to equilibrium with k = 1.30 × 10⁻² min⁻¹ (t½ ≈ 53 min), measured at 18 °C in water by cavity-enhanced polarimetry (arXiv:2401.05552). Acids, bases and higher temperature speed it up. Molecule switching in the tube is random; the curve and numbers come from the rate equation.', 'Hız: dengeye birinci dereceden yaklaşma, k = 1,30 × 10⁻² dk⁻¹ (t½ ≈ 53 dk); 18 °C’de suda kavite destekli polarimetriyle ölçülmüş (arXiv:2401.05552). Asit, baz ve yüksek sıcaklık hızlandırır. Tüpteki moleküllerin dönüşümü rastgeledir; eğri ve sayılar hız denkleminden gelir.')}</p></details>
+      </aside>
+    </div>`;
+    const R = root();
+    $$('[data-start]', R).forEach(b => b.onclick = () => { stop(); st.start = b.dataset.start; st.t = 0; resetMolecules(); render(); });
+    $$('[data-speed]', R).forEach(b => b.onclick = () => { st.speed = +b.dataset.speed; $$('[data-speed]', R).forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('#mtPlay').onclick = () => {
+      if (st.running) { stop(); render(); return; }
+      if (st.t >= TMAX) { st.t = 0; resetMolecules(); }
+      st.running = true; st.last = 0; render(); st.raf = requestAnimationFrame(tick);
+    };
+    $('#mtReset').onclick = () => { stop(); st.t = 0; resetMolecules(); render(); };
+    $('#mtBoth').onchange = e => { st.both = e.target.checked; paint(); };
+    $('#mtCheck').onclick = () => {
+      const v = parseFloat($('#mtHalf').value); st.answer = $('#mtHalf').value;
+      const fb = $('#mtFeedback'), true_ = Math.LN2 / MUTA.kObs;
+      if (!(v > 0)) { fb.innerHTML = tt('Enter a time in minutes.', 'Dakika olarak bir süre girin.'); return; }
+      const k = Math.LN2 / v;
+      fb.innerHTML = Math.abs(v - true_) <= 6
+        ? `<span class="ok">${tt('Good reading.', 'İyi okuma.')}</span> k = ln 2 / ${v} = ${k.toFixed(4)} ${tt('min⁻¹', 'dk⁻¹')}. ${tt(`The model uses t½ = ${true_.toFixed(0)} min (k = 0.0130 min⁻¹). Both anomers relax with the same half-life.`, `Model t½ = ${true_.toFixed(0)} dk kullanıyor (k = 0,0130 dk⁻¹). İki anomer de aynı yarılanma süresiyle dengeye gelir.`)}`
+        : `<span class="bad">${v < true_ ? tt('Too early.', 'Çok erken.') : tt('Too late.', 'Çok geç.')}</span> ${tt(`Half-way from ${st.start === 'alpha' ? '+112.2° to +52.7° is +82.5°' : '+18.7° to +52.7° is +35.7°'}. Find when the curve crosses that value.`, `${st.start === 'alpha' ? '+112,2° ile +52,7° arasının yarısı +82,5°' : '+18,7° ile +52,7° arasının yarısı +35,7°'}. Eğrinin bu değeri hangi zamanda kestiğini bulun.`)}`;
+    };
+    paint();
+  }
+  registerModule({ id: 'muta', render, onHide: () => { if (st.running) { stop(); render(); } } });
+})();
+
+// ---------- Module 4: Glycosidic bonds and disaccharides ----------
+const MONO = {
+  Glc: { key: 'glucose', ring: 'pyranose', anom: 1 },
+  Gal: { key: 'galactose', ring: 'pyranose', anom: 1 },
+  Fru: { key: 'fructose', ring: 'furanose', anom: 2 }
+};
+const DISACCH = {
+  'Glc-alpha-1-4-Glc': { en: 'Maltose', tr: 'Maltoz', enz: ['maltase (α-glucosidase)', 'maltaz (α-glukozidaz)'], src: ['Starch digestion; germinating grain (malt).', 'Nişasta sindirimi; çimlenen tahıl (malt).'] },
+  'Glc-beta-1-4-Glc': { en: 'Cellobiose', tr: 'Selobiyoz', enz: ['β-glucosidase', 'β-glukozidaz'], src: ['Repeating unit released from cellulose by cellulases. Humans have no enzyme for it.', 'Selülazların selülozdan saldığı tekrar birimi. İnsanda bunu yıkan enzim yoktur.'] },
+  'Glc-alpha-1-6-Glc': { en: 'Isomaltose', tr: 'İzomaltoz', enz: ['isomaltase (sucrase–isomaltase)', 'izomaltaz (sukraz–izomaltaz)'], src: ['Branch points of amylopectin and glycogen.', 'Amilopektin ve glikojenin dallanma noktaları.'] },
+  'Glc-beta-1-6-Glc': { en: 'Gentiobiose', tr: 'Gentiobiyoz', enz: ['β-glucosidase', 'β-glukozidaz'], src: ['Part of amygdalin; gentian roots.', 'Amigdalinin parçası; centiyana kökü.'] },
+  'Glc-alpha-1-2-Glc': { en: 'Kojibiose', tr: 'Kojibiyoz', enz: ['α-glucosidase', 'α-glukozidaz'], src: ['Honey and koji (rare).', 'Bal ve koji (az bulunur).'] },
+  'Glc-alpha-1-3-Glc': { en: 'Nigerose', tr: 'Nigeroz', enz: ['α-glucosidase', 'α-glukozidaz'], src: ['Fungal α-1,3-glucans; honey.', 'Fungal α-1,3-glukanlar; bal.'] },
+  'Glc-beta-1-3-Glc': { en: 'Laminaribiose', tr: 'Laminaribiyoz', enz: ['β-1,3-glucanase / β-glucosidase', 'β-1,3-glukanaz / β-glukozidaz'], src: ['Laminarin of brown algae; yeast cell-wall glucan.', 'Kahverengi alglerin laminarini; maya hücre duvarı glukanı.'] },
+  'Glc-beta-1-2-Glc': { en: 'Sophorose', tr: 'Soforoz', enz: ['β-glucosidase', 'β-glukozidaz'], src: ['Inducer of cellulase genes in Trichoderma.', 'Trichoderma’da selülaz genlerinin indükleyicisi.'] },
+  'Glc-alpha-1-1-Glc-alpha': { en: 'Trehalose', tr: 'Trehaloz', enz: ['trehalase', 'trehalaz'], src: ['Yeast, fungi, insects (blood sugar of insects); protects cells against drying and heat.', 'Maya, mantar, böcekler (böceklerin kan şekeri); hücreleri kuruma ve ısıya karşı korur.'] },
+  'Glc-alpha-1-1-Glc-beta': { en: 'Neotrehalose', tr: 'Neotrehaloz', enz: ['—', '—'], src: ['Rare; mostly synthetic.', 'Nadir; çoğunlukla sentetik.'] },
+  'Glc-beta-1-1-Glc-alpha': { en: 'Neotrehalose', tr: 'Neotrehaloz', enz: ['—', '—'], src: ['Same molecule as α1↔1β, drawn from the other side.', 'α1↔1β ile aynı molekül, öbür taraftan çizilmiş.'] },
+  'Glc-beta-1-1-Glc-beta': { en: 'Isotrehalose', tr: 'İzotrehaloz', enz: ['—', '—'], src: ['Rare; mostly synthetic.', 'Nadir; çoğunlukla sentetik.'] },
+  'Gal-beta-1-4-Glc': { en: 'Lactose', tr: 'Laktoz', enz: ['lactase (β-galactosidase)', 'laktaz (β-galaktozidaz)'], src: ['Milk sugar. Without lactase, colon bacteria ferment it (lactose intolerance).', 'Süt şekeri. Laktaz yoksa kalın bağırsak bakterileri onu fermente eder (laktoz intoleransı).'] },
+  'Gal-alpha-1-6-Glc': { en: 'Melibiose', tr: 'Melibiyoz', enz: ['α-galactosidase', 'α-galaktozidaz'], src: ['Part of raffinose (legumes).', 'Rafinozun parçası (baklagiller).'] },
+  'Gal-beta-1-4-Fru': { en: 'Lactulose', tr: 'Laktuloz', enz: ['not digested by humans', 'insanda sindirilmez'], src: ['Made from lactose by isomerization; used as a laxative.', 'Laktozdan izomerleşmeyle elde edilir; laksatif olarak kullanılır.'] },
+  'Glc-alpha-1-2-Fru-beta': { en: 'Sucrose', tr: 'Sükroz', enz: ['sucrase (humans), invertase (yeast)', 'sukraz (insan), invertaz (maya)'], src: ['Table sugar from sugar cane and sugar beet.', 'Şeker kamışı ve şeker pancarından elde edilen sofra şekeri.'] },
+  'Glc-alpha-1-6-Fru': { en: 'Isomaltulose', tr: 'İzomaltuloz', enz: ['sucrase–isomaltase', 'sukraz–izomaltaz'], src: ['Made from sucrose by bacterial isomerase (Palatinose).', 'Sükrozdan bakteriyel izomerazla elde edilir (Palatinoz).'] }
+};
+const GOALS = ['Glc-alpha-1-4-Glc', 'Gal-beta-1-4-Glc', 'Glc-alpha-1-2-Fru-beta', 'Glc-beta-1-4-Glc', 'Glc-alpha-1-6-Glc', 'Glc-alpha-1-1-Glc-alpha'];
+
+// Draws a disaccharide. Returns {svg, info}.
+function disaccharideSVG(A, aA, B, target, aB) {
+  const mA = MONO[A], mB = MONO[B];
+  const sA = sugarByKey(mA.key), sB = sugarByKey(mB.key);
+  const atA = ringAtoms(sA, mA.ring, aA);
+  const toAnomeric = target === mB.anom;
+  const atB = ringAtoms(sB, mB.ring, aB);
+  const sideA = atA[1].up === 'OH' ? 'up' : 'down';
+  const kA = 'C' + mA.anom + sideA;
+  let kB, relabel = {};
+  if (target === 6) { const c5 = atB.find(a => a.num === 5); const side = c5.up === 'CH₂OH' ? 'up' : 'down'; kB = 'C5' + side; relabel[kB] = 'CH₂'; }
+  else { const at = atB.find(a => a.num === target); kB = 'C' + target + (at.up === 'OH' ? 'up' : 'down'); }
+  const dy = 22;
+  const hA = haworth(atA, mA.ring, { dy, hide: new Set([kA]), hlGroup: new Set(), nums: true });
+  const hB = haworth(atB, mB.ring, { dx: 330, dy, rot180: toAnomeric, hide: target === 6 ? new Set() : new Set([kB]), relabel, nums: true });
+  const pA = hA.anchors[kA], pB0 = hB.anchors[kB];
+  const pB = target === 6 ? { x: pB0.x, y: pB0.y + pB0.dir * 21, dir: pB0.dir } : pB0;
+  const gap = 312, m = 16;
+  const yA = pA.y + pA.dir * m, yB = pB.y + pB.dir * m;
+  const pts = [[pA.x, pA.y], [pA.x, yA], [gap, yA], [gap, yB], [pB.x, yB], [pB.x, pB.y]];
+  const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L');
+  const oy = (yA + yB) / 2;
+  const bridge = `<path class="b link" d="${d}"/><circle cx="${gap}" cy="${oy}" r="11" class="bg"/>${tx(gap, oy, 'O', 'g link-o')}`;
+  const H = 300;
+  const capA = tx(150, H - 10, `${aA === 'alpha' ? 'α' : 'β'}-D-${nm(mA.key)}`, 'cap');
+  const capB = tx(480, H - 10, toAnomeric ? `${aB === 'alpha' ? 'α' : 'β'}-D-${nm(mB.key)}` : `D-${nm(mB.key)} (${tt('reducing end', 'indirgen uç')})`, 'cap');
+  const key = `${A}-${aA}-${mA.anom}-${target}-${B}` + (toAnomeric ? '-' + aB : '');
+  return { svg: `<svg class="mol" viewBox="0 0 630 ${H}" role="img" aria-label="${tt('Haworth drawing of the disaccharide', 'Disakkaritin Haworth çizimi')}">${hA.svg}${hB.svg}${bridge}${capA}${capB}</svg>`, key, toAnomeric };
+}
+function disaccharideName(A, aA, B, target, aB, lang) {
+  const mA = MONO[A], mB = MONO[B], toAnomeric = target === mB.anom;
+  const stem = k => STEMS[lang][k];
+  const ringA = mA.ring === 'pyranose' ? (lang === 'tr' ? 'piranozil' : 'pyranosyl') : (lang === 'tr' ? 'furanozil' : 'furanosyl');
+  const ringB = mB.ring === 'pyranose' ? (lang === 'tr' ? 'piranoz' : 'pyranos') : (lang === 'tr' ? 'furanoz' : 'furanos');
+  const g = a => a === 'alpha' ? 'α' : 'β';
+  const link = toAnomeric ? `(${mA.anom}↔${target})` : `(${mA.anom}→${target})`;
+  const bPart = toAnomeric ? `${g(aB)}-D-${stem(mB.key)}${ringB}${lang === 'tr' ? 'it' : 'ide'}` : `D-${stem(mB.key)}${ringB}${lang === 'tr' ? '' : 'e'}`;
+  return `${g(aA)}-D-${stem(mA.key)}${ringA}-${link}-${bPart}`;
+}
+
+(() => {
+  const st = { A: 'Glc', aA: 'alpha', B: 'Glc', target: 4, aB: 'beta', built: new Set() };
+  const root = () => $('#glyco');
+  const targetsFor = B => B === 'Fru' ? [2, 4, 6] : [1, 2, 3, 4, 6];
+  function render() {
+    if (!targetsFor(st.B).includes(st.target)) st.target = targetsFor(st.B).at(-1) === 6 && st.B === 'Fru' ? 2 : 4;
+    const d = disaccharideSVG(st.A, st.aA, st.B, st.target, st.aB);
+    const known = DISACCH[d.key];
+    if (known && GOALS.includes(d.key)) st.built.add(d.key);
+    const reducing = !d.toAnomeric;
+    const g = a => a === 'alpha' ? 'α' : 'β';
+    const short = `${st.A}(${g(st.aA)}${MONO[st.A].anom}${d.toAnomeric ? '↔' : '→'}${st.target}${d.toAnomeric ? g(st.aB) : ''})${st.B}`;
+    const seg = (name, val, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button type="button" data-f="${name}" data-v="${v}" aria-pressed="${String(val) === String(v)}">${l}</button>`).join('')}</div>`;
+    const sugarOpts = [['Glc', tt('Glucose', 'Glukoz')], ['Gal', tt('Galactose', 'Galaktoz')], ['Fru', tt('Fructose', 'Fruktoz')]];
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Build a disaccharide', 'Bir disakkarit kurun')}</h2>
+        <p class="small">${tt('A glycosidic bond joins the anomeric carbon of one sugar to an oxygen of another, releasing water. Choose the two sugars, the anomer and the carbon of the second sugar.', 'Glikozidik bağ, bir şekerin anomerik karbonunu diğer şekerin bir oksijenine bağlar ve su açığa çıkar. İki şekeri, anomeri ve ikinci şekerin karbonunu seçin.')}</p></div></div>
+        <div class="grid even" style="gap:10px">
+          <div><span class="label">${tt('First sugar (gives its anomeric carbon)', 'Birinci şeker (anomerik karbonunu verir)')}</span>${seg('A', st.A, sugarOpts.slice(0, 2), 'A')} ${seg('aA', st.aA, [['alpha', 'α'], ['beta', 'β']], tt('Anomer', 'Anomer'))}</div>
+          <div><span class="label">${tt('Second sugar', 'İkinci şeker')}</span>${seg('B', st.B, sugarOpts, 'B')}</div>
+        </div>
+        <span class="label">${tt('Bond to which carbon of the second sugar?', 'İkinci şekerin hangi karbonuna bağlansın?')}</span>
+        <div class="toolbar tight">${seg('target', st.target, targetsFor(st.B).map(c => [c, 'C' + c + (c === MONO[st.B].anom ? ' ' + tt('(anomeric)', '(anomerik)') : '')]), tt('Target carbon', 'Hedef karbon'))}
+        ${seg('aB', st.aB, [['alpha', 'α'], ['beta', 'β']], tt('Second sugar anomer', 'İkinci şeker anomeri'))}</div>
+        <div class="mol-wrap fade-in">${d.svg}</div>
+        <p class="small">${reducing ? tt('The second sugar keeps a free anomeric carbon. It can still open and mutarotate, so it is drawn here as one anomer only.', 'İkinci şekerin anomerik karbonu serbest kalır. Hâlâ açılıp mutarotasyon yapabilir; burada yalnızca bir anomeri çizilmiştir.') : tt('Both anomeric carbons are in the bond. The second ring is turned around (rotated 180°) so its anomeric carbon faces the first ring.', 'İki anomerik karbon da bağda. İkinci halka, anomerik karbonu birinci halkaya bakacak şekilde 180° döndürüldü.')}</p>
+      </article>
+      <aside class="card">
+        <p class="small muted">${tt('You built', 'Kurduğunuz')}</p>
+        <p class="big-name">${known ? known[LANG] : tt('A less common disaccharide', 'Daha az bilinen bir disakkarit')}</p>
+        <p style="font-weight:600;color:var(--ink)">${short}</p>
+        <p class="small">${disaccharideName(st.A, st.aA, st.B, st.target, st.aB, LANG)}</p>
+        <dl class="facts">
+          <dt>${tt('Reducing sugar?', 'İndirgen şeker mi?')}</dt><dd>${reducing ? tt('Yes: free anomeric carbon', 'Evet: serbest anomerik karbon') : tt('No: no free anomeric carbon', 'Hayır: serbest anomerik karbon yok')}</dd>
+          <dt>Benedict</dt><dd>${reducing ? tt('Brick-red precipitate', 'Kiremit kırmızısı çökelti') : tt('Stays blue', 'Mavi kalır')}</dd>
+          <dt>${tt('Mutarotates?', 'Mutarotasyon?')}</dt><dd>${reducing ? tt('Yes', 'Evet') : tt('No', 'Hayır')}</dd>
+          ${known ? `<dt>${tt('Hydrolysed by', 'Hidrolizleyen')}</dt><dd>${known.enz[LANG === 'tr' ? 1 : 0]}</dd>` : ''}
+        </dl>
+        ${known ? `<div class="note"><p>${known.src[LANG === 'tr' ? 1 : 0]}</p></div>` : `<div class="note"><p>${tt('This linkage is possible, but it is not one of the common named disaccharides in this lab.', 'Bu bağ mümkündür ama bu laboratuvardaki yaygın, adı olan disakkaritlerden biri değildir.')}</p></div>`}
+        <div class="prompt"><p><b>${tt('Challenge: build all six', 'Görev: altısını da kurun')}</b></p>
+        <div class="chips">${GOALS.map(k => `<span class="chip ${st.built.has(k) ? 'done' : ''}">${st.built.has(k) ? '✓ ' : ''}${DISACCH[k][LANG]}</span>`).join('')}</div>
+        <p class="small">${tt('Hint: sucrose links C1 of α-glucose to C2 of β-fructose.', 'İpucu: sükroz, α-glukozun C1’ini β-fruktozun C2’sine bağlar.')}</p></div>
+      </aside>
+    </div>`;
+    $$('[data-f]', root()).forEach(b => b.onclick = () => {
+      const f = b.dataset.f, v = b.dataset.v;
+      st[f] = f === 'target' ? +v : v;
+      render();
+      const again = $(`[data-f="${f}"][data-v="${v}"]`, root()); again && again.focus();
+    });
+  }
+  registerModule({ id: 'glyco', render });
+})();
+
+// ---------- Module 5: Polysaccharides and the enzymes that digest them ----------
+(() => {
+  const POLY = {
+    amylose: { en: 'Amylose', tr: 'Amiloz', info: ['Unbranched α1→4 glucose chain that coils into a helix (starch, 20–30%). Iodine fits inside the helix: blue-black colour.', 'Dallanmamış α1→4 glukoz zinciri; sarmal oluşturur (nişastanın %20–30’u). İyot sarmalın içine girer: mavi-siyah renk.'] },
+    amylopectin: { en: 'Amylopectin', tr: 'Amilopektin', info: ['α1→4 chains with α1→6 branches about every 24–30 residues (starch, 70–80%).', 'Yaklaşık her 24–30 kalıntıda bir α1→6 dallanma taşıyan α1→4 zincirleri (nişastanın %70–80’i).'] },
+    glycogen: { en: 'Glycogen', tr: 'Glikojen', info: ['Animal storage glucan: like amylopectin but branched about every 8–12 residues, so it has many non-reducing ends for fast release of glucose.', 'Hayvanlarda depo glukanı: amilopektine benzer ama yaklaşık her 8–12 kalıntıda bir dallanır; bu yüzden glukozu hızla salmak için çok sayıda indirgen olmayan ucu vardır.'] },
+    cellulose: { en: 'Cellulose', tr: 'Selüloz', info: ['Unbranched β1→4 glucose chains. Each residue is flipped 180° relative to its neighbour, so chains are straight and pack into hydrogen-bonded microfibrils.', 'Dallanmamış β1→4 glukoz zincirleri. Her kalıntı komşusuna göre 180° dönüktür; zincirler düz kalır ve hidrojen bağlı mikrofibriller oluşturur.'] },
+    chitin: { en: 'Chitin', tr: 'Kitin', info: ['β1→4 chains of N-acetylglucosamine (GlcNAc): insect and crustacean exoskeletons, fungal cell walls.', 'N-asetilglukozaminin (GlcNAc) β1→4 zincirleri: böcek ve kabuklu dış iskeletleri, mantar hücre duvarları.'] },
+    xylan: { en: 'Arabinoxylan', tr: 'Arabinoksilan', info: ['β1→4 xylose backbone carrying arabinose side groups (α-L-Araf, here on O3): a major hemicellulose of cereal cell walls.', 'Arabinoz yan grupları (α-L-Araf, burada O3’te) taşıyan β1→4 ksiloz omurgası: tahıl hücre duvarlarının başlıca hemiselülozu.'] }
+  };
+  const ENZ = {
+    alphaAmylase: { en: 'α-Amylase', tr: 'α-Amilaz', mode: ['endo, α1→4', 'endo, α1→4'], note: ['Cuts inside chains at random; cannot cut α1→6 or close to branches.', 'Zincirlerin içinden rastgele keser; α1→6 bağlarını ve dallara yakın bağları kesemez.'] },
+    betaAmylase: { en: 'β-Amylase', tr: 'β-Amilaz', mode: ['exo, maltose units', 'ekzo, maltoz birimleri'], note: ['Removes maltose from non-reducing ends and stops before branch points (β-limit dextrin).', 'İndirgen olmayan uçlardan maltoz koparır ve dallanma noktalarından önce durur (β-limit dekstrin).'] },
+    glucoamylase: { en: 'Glucoamylase', tr: 'Glukoamilaz', mode: ['exo, glucose units', 'ekzo, glukoz birimleri'], note: ['Removes glucose from non-reducing ends; also cuts α1→6, more slowly.', 'İndirgen olmayan uçlardan glukoz koparır; α1→6 bağlarını da daha yavaş keser.'] },
+    phosphorylase: { en: 'Glycogen phosphorylase', tr: 'Glikojen fosforilaz', mode: ['exo, phosphorolysis', 'ekzo, fosforoliz'], note: ['Uses phosphate, not water, to release glucose 1-phosphate from non-reducing ends; stops 4 residues before a branch.', 'Su yerine fosfat kullanarak indirgen olmayan uçlardan glukoz 1-fosfat salar; dallanmadan 4 kalıntı önce durur.'] },
+    debranch: { en: 'Isoamylase (debranching)', tr: 'İzoamilaz (dal kırıcı)', mode: ['α1→6 only', 'yalnız α1→6'], note: ['Hydrolyses α1→6 branch points.', 'α1→6 dallanma noktalarını hidrolizler.'] },
+    cellulase: { en: 'Endoglucanase (cellulase)', tr: 'Endoglukanaz (selülaz)', mode: ['endo, β1→4 Glc', 'endo, β1→4 Glc'], note: ['Cuts β1→4 bonds between glucose residues inside chains.', 'Zincir içindeki glukozlar arası β1→4 bağlarını keser.'] },
+    betaGlucosidase: { en: 'β-Glucosidase', tr: 'β-Glukozidaz', mode: ['exo, short β-glucans', 'ekzo, kısa β-glukanlar'], note: ['Splits cellobiose and short cello-oligosaccharides into glucose.', 'Selobiyoz ve kısa selo-oligosakkaritleri glukoza parçalar.'] },
+    chitinase: { en: 'Chitinase', tr: 'Kitinaz', mode: ['endo, β1→4 GlcNAc', 'endo, β1→4 GlcNAc'], note: ['Cuts β1→4 bonds between GlcNAc residues.', 'GlcNAc kalıntıları arasındaki β1→4 bağlarını keser.'] },
+    xylanase: { en: 'Endo-xylanase', tr: 'Endo-ksilanaz', mode: ['endo, β1→4 Xyl', 'endo, β1→4 Xyl'], note: ['Cuts the xylan backbone where neither xylose carries a side group.', 'Ksilan omurgasını, iki ksilozun da yan grup taşımadığı yerden keser.'] },
+    betaXylosidase: { en: 'β-Xylosidase', tr: 'β-Ksilozidaz', mode: ['exo, short xylo-oligos', 'ekzo, kısa ksilo-oligolar'], note: ['Releases xylose from the non-reducing end of short xylo-oligosaccharides.', 'Kısa ksilo-oligosakkaritlerin indirgen olmayan ucundan ksiloz salar.'] },
+    arabinofuranosidase: { en: 'α-L-Arabinofuranosidase', tr: 'α-L-Arabinofuranozidaz', mode: ['side groups', 'yan gruplar'], note: ['Removes arabinose side groups, opening the backbone to xylanase.', 'Arabinoz yan gruplarını uzaklaştırır; omurgayı ksilanaza açar.'] }
+  };
+  const SYM = {
+    Glc: (x, y, c) => `<circle cx="${x}" cy="${y}" r="9" fill="${c || '#2f6fb0'}" stroke="#1d3f66" stroke-width="1.2"/>`,
+    GlcNAc: (x, y, c) => `<rect x="${x - 8.5}" y="${y - 8.5}" width="17" height="17" fill="${c || '#2f6fb0'}" stroke="#1d3f66" stroke-width="1.2"/>`,
+    Xyl: (x, y, c) => star(x, y, c || '#e0862b', '#8a4b10'),
+    Ara: (x, y, c) => star(x, y, c || '#2f9e57', '#1d6337')
+  };
+  function star(x, y, fill, stroke) {
+    const p = []; for (let k = 0; k < 10; k++) { const r = k % 2 ? 4.4 : 10.5, a = -Math.PI / 2 + k * Math.PI / 5; p.push((x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1)); }
+    return `<polygon points="${p.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+  }
+
+  // Build polymer: residues with parent (towards the reducing end) and link type.
+  function build(kind) {
+    const R = [];
+    const add = (sugar, link, parent, row, col) => { R.push({ id: R.length, sugar, link, parent, row, col, cut: false }); return R.length - 1; };
+    let rows = 0;
+    // chain grows leftwards (towards non-reducing end) from a start residue
+    function chain(len, sugar, link, startParent, startLink, col, branches) {
+      const row = rows++;
+      let prev = add(sugar, startLink, startParent, row, col);
+      const ids = [prev];
+      for (let i = 1; i < len; i++) { prev = add(sugar, link, prev, row, col - i); ids.push(prev); }
+      return ids;
+    }
+    const W = 22;
+    if (kind === 'amylose') chain(W, 'Glc', 'a14', null, null, W - 1);
+    if (kind === 'cellulose') chain(W, 'Glc', 'b14', null, null, W - 1);
+    if (kind === 'chitin') chain(W, 'GlcNAc', 'b14', null, null, W - 1);
+    if (kind === 'xylan') {
+      const ids = chain(W, 'Xyl', 'b14', null, null, W - 1);
+      rows = 1;
+      for (const i of [3, 6, 7, 12, 16]) add('Ara', 'ara13', ids[i], 1, R[ids[i]].col);
+    }
+    if (kind === 'amylopectin' || kind === 'glycogen') {
+      const gly = kind === 'glycogen';
+      const spec = gly
+        ? { main: 16, every: 4, len: [7, 6], depth: 3 }
+        : { main: 22, every: 9, len: [12, 10], depth: 2 };
+      const grow = (len, parent, col, depth) => {
+        const ids = chain(len, 'Glc', 'a14', parent, parent === null ? null : 'a16', col);
+        if (depth >= spec.depth) return;
+        for (let i = 2; i < ids.length - 2; i += spec.every) {
+          const L = spec.len[depth % 2];
+          grow(Math.min(L, R[ids[i]].col + 1), ids[i], R[ids[i]].col, depth + 1);
+        }
+      };
+      grow(spec.main, null, W - 1, 0);
+    }
+    return R;
+  }
+
+  const st = { kind: 'amylopectin', R: build('amylopectin'), log: [], busy: false, msg: '', added: [] };
+  const root = () => $('#poly');
+  const children = id => st.R.filter(r => r.parent === id && !r.cut);
+  const kids = () => { const m = new Map(); for (const r of st.R) if (r.parent !== null && !r.cut) { if (!m.has(r.parent)) m.set(r.parent, []); m.get(r.parent).push(r.id); } return m; };
+  function fragmentRoot(id) { let r = st.R[id]; while (r.parent !== null && !r.cut) r = st.R[r.parent]; return r.id; }
+  function fragments() {
+    const groups = new Map();
+    for (const r of st.R) { const k = fragmentRoot(r.id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+    return [...groups.values()];
+  }
+  function fragSize(id) { const root = fragmentRoot(id); return st.R.filter(r => fragmentRoot(r.id) === root).length; }
+
+  // Candidate bonds (residue ids whose bond to parent can be cut) for an enzyme.
+  function candidates(enz) {
+    const K = kids(), live = st.R.filter(r => r.parent !== null && !r.cut);
+    const nk = id => (K.get(id) || []).length;
+    const isBranch = id => (K.get(id) || []).some(c => st.R[c].link === 'a16');
+    const leaf = id => nk(id) === 0;
+    const P = r => st.R[r.parent];
+    switch (enz) {
+      case 'alphaAmylase': return live.filter(r => r.link === 'a14' && !leaf(r.id) && P(r).parent !== null && !P(r).cut && !isBranch(r.id) && !isBranch(r.parent) && r.sugar === 'Glc' && !(K.get(r.id) || []).some(c => isBranch(c)));
+      case 'betaAmylase': return live.filter(r => {
+        if (r.link !== 'a14' || nk(r.id) !== 1) return false;
+        const l = st.R[K.get(r.id)[0]];
+        if (l.link !== 'a14' || !leaf(l.id)) return false;
+        const q = P(r); return nk(q.id) === 1 && !isBranch(q.id);
+      });
+      case 'glucoamylase': return live.filter(r => r.sugar === 'Glc' && leaf(r.id) && (r.link === 'a14' || (r.link === 'a16' && Math.random() < 0.35)));
+      case 'phosphorylase': return live.filter(r => {
+        if (r.link !== 'a14' || !leaf(r.id)) return false;
+        let cur = r, count = 1;
+        while (true) {
+          if (cur.parent === null || cur.cut) return count >= 2; // free chain: stop at the last residue
+          if (cur.link === 'a16') return count > 4;           // reached the branch point this chain hangs from
+          const p = P(cur);
+          if (nk(p.id) > 1) return count > 4;                 // a branch leaves from the next residue
+          cur = p; count++;
+        }
+      });
+      case 'debranch': return live.filter(r => r.link === 'a16');
+      case 'cellulase': return live.filter(r => r.link === 'b14' && r.sugar === 'Glc' && !leaf(r.id) && P(r).parent !== null);
+      case 'betaGlucosidase': return live.filter(r => r.link === 'b14' && r.sugar === 'Glc' && leaf(r.id) && fragSize(r.id) <= 6);
+      case 'chitinase': return live.filter(r => r.link === 'b14' && r.sugar === 'GlcNAc' && !leaf(r.id) && P(r).parent !== null);
+      case 'xylanase': return live.filter(r => r.link === 'b14' && r.sugar === 'Xyl' && !(K.get(r.id) || []).some(c => st.R[c].sugar === 'Ara') && !(K.get(r.parent) || []).some(c => st.R[c].sugar === 'Ara') && nk(r.id) > 0 && P(r).parent !== null);
+      case 'betaXylosidase': return live.filter(r => r.link === 'b14' && r.sugar === 'Xyl' && leaf(r.id) && fragSize(r.id) <= 6);
+      case 'arabinofuranosidase': return live.filter(r => r.link === 'ara13');
+    }
+    return [];
+  }
+  function cutOne(enz) {
+    let c = candidates(enz);
+    if (!c.length) return false;
+    const r = pick(c);
+    if (enz === 'betaAmylase') { r.cut = true; }
+    else if (enz === 'phosphorylase') { r.cut = true; r.g1p = true; }
+    else r.cut = true;
+    return true;
+  }
+
+  function productName(frag) {
+    const n = frag.length, sug = new Set(frag.map(r => r.sugar));
+    const has16 = frag.some(r => r.link === 'a16' && !r.cut);
+    const root = frag.find(r => r.parent === null || r.cut);
+    if (n === 1) {
+      const s = frag[0].sugar;
+      if (frag[0].g1p) return tt('Glucose 1-phosphate', 'Glukoz 1-fosfat');
+      return { Glc: tt('Glucose', 'Glukoz'), GlcNAc: 'GlcNAc', Xyl: tt('Xylose', 'Ksiloz'), Ara: tt('Arabinose', 'Arabinoz') }[s];
+    }
+    if (sug.size === 1 && n <= 3 && !has16) {
+      const s = [...sug][0], beta = frag.some(r => r.link === 'b14');
+      if (s === 'Glc') return beta ? [, , tt('Cellobiose', 'Selobiyoz'), tt('Cellotriose', 'Selotrioz')][n] : [, , tt('Maltose', 'Maltoz'), tt('Maltotriose', 'Maltotrioz')][n];
+      if (s === 'Xyl') return [, , tt('Xylobiose', 'Ksilobiyoz'), tt('Xylotriose', 'Ksilotrioz')][n];
+      if (s === 'GlcNAc') return [, , tt('Chitobiose', 'Kitobiyoz'), tt('Chitotriose', 'Kitotrioz')][n];
+    }
+    if (n === 2 && frag.some(r => r.link === 'a16' && !r.cut)) return tt('Isomaltose', 'İzomaltoz');
+    if (has16) return tt('Branched dextrin', 'Dallı dekstrin');
+    return null; // long chain
+  }
+
+  function tally() {
+    const fr = fragments(), out = new Map();
+    let longest = 0;
+    for (const f of fr) {
+      const name = productName(f);
+      if (!name || f.length > 3) { longest = Math.max(longest, f.length); if (f.length > 3) { const k = (f.some(r => r.link === 'a16' && !r.cut) ? tt('Branched chains', 'Dallı zincirler') : tt('Chains of 4+ residues', '4+ kalıntılı zincirler')); out.set(k, (out.get(k) || 0) + 1); continue; } }
+      out.set(name, (out.get(name) || 0) + 1);
+    }
+    const reducing = fr.filter(f => !(f.length === 1 && f[0].g1p)).length;
+    return { out, reducing, frags: fr.length };
+  }
+
+  function svg() {
+    const R = st.R, cw = 34, rh = 40, maxRow = Math.max(...R.map(r => r.row)), minCol = Math.min(...R.map(r => r.col));
+    const W = (22 - minCol) * cw + 90, H = (maxRow + 1) * rh + 50;
+    const X = r => 30 + (r.col - minCol) * cw, Y = r => 30 + r.row * rh;
+    const released = new Set();
+    for (const f of fragments()) if (f.length <= 3 && productName(f)) f.forEach(r => released.add(r.id));
+    let bonds = '', syms = '';
+    for (const r of R) {
+      if (r.parent === null) continue;
+      const p = R[r.parent];
+      const x1 = X(r), y1 = Y(r), x2 = X(p), y2 = Y(p);
+      if (r.cut) { const mx = r.link === 'a16' || r.link === 'ara13' ? x1 : (x1 + x2) / 2, my = r.link === 'a16' || r.link === 'ara13' ? (y1 + y2) / 2 : y1; bonds += `<text x="${mx}" y="${my}" class="cap" style="fill:#c2410c;font-size:13px">✂</text>`; continue; }
+      const col = r.link === 'a16' ? '#a45b24' : r.link === 'b14' ? '#0b7a6b' : r.link === 'ara13' ? '#2f9e57' : '#51666a';
+      const op = released.has(r.id) ? 0.25 : 1;
+      if (y1 === y2) bonds += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.4" opacity="${op}"/>`;
+      else bonds += `<path d="M${x1},${y1} L${x2},${y1} L${x2},${y2}" fill="none" stroke="${col}" stroke-width="2.4" ${r.link === 'a16' ? 'stroke-dasharray="4 3"' : ''} opacity="${op}"/>`;
+    }
+    for (const r of R) syms += `<g opacity="${released.has(r.id) ? 0.25 : 1}">${SYM[r.sugar](X(r), Y(r), r.g1p ? '#c2410c' : null)}</g>`;
+    const roots = fragments().filter(f => !released.has(f[0].id)).map(f => f.find(r => r.parent === null || r.cut));
+    for (const r of roots) syms += `<text x="${X(r) + 16}" y="${Y(r) - 12}" class="cap" style="font-size:10px;fill:#a45b24">R</text>`;
+    return `<svg class="mol" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tt('Polysaccharide model', 'Polisakkarit modeli')}">${bonds}${syms}</svg>`;
+  }
+
+  function enzymesFor() { return Object.keys(ENZ); }
+  function run(enz, all) {
+    if (st.busy) return;
+    const steps = all ? 400 : 6;
+    if (!candidates(enz).length) {
+      st.msg = `<span class="bad">${tt('No cut.', 'Kesim yok.')}</span> ${ENZ[enz][LANG]} ${tt('finds no bond it can attack here. ', 'burada saldırabileceği bir bağ bulamıyor. ')}${ENZ[enz].note[LANG === 'tr' ? 1 : 0]}`;
+      render(); return;
+    }
+    st.busy = true; let n = 0;
+    const step = () => {
+      const did = cutOne(enz);
+      if (did) n++;
+      paint();
+      if (did && n < steps) setTimeout(step, reduceMotion() ? 0 : all ? 40 : 160);
+      else {
+        st.busy = false; st.added.push(enz);
+        st.msg = `<span class="ok">${ENZ[enz][LANG]}:</span> ${n} ${tt('bonds cut.', 'bağ kesildi.')} ${ENZ[enz].note[LANG === 'tr' ? 1 : 0]}`;
+        render();
+      }
+    };
+    step();
+  }
+  function paint() {
+    const R = root(); if (!$('#plDraw', R)) return;
+    $('#plDraw', R).innerHTML = svg();
+    const t = tally();
+    $('#plTally', R).innerHTML = `<div class="metrics"><div class="metric">${tt('Reducing ends', 'İndirgen uçlar')}<strong>${t.reducing}</strong></div><div class="metric">${tt('Molecules', 'Molekül')}<strong>${t.frags}</strong></div><div class="metric">${tt('Bonds cut', 'Kesilen bağ')}<strong>${st.R.filter(r => r.cut).length}</strong></div></div>
+      <p class="label">${tt('Products', 'Ürünler')}</p><div class="prod">${[...t.out].map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('')}</div>`;
+  }
+  function render() {
+    const p = POLY[st.kind];
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card full">
+        <div class="card-head"><div><h2>${tt('Digest a polysaccharide', 'Bir polisakkariti sindirin')}</h2>
+        <p class="small">${tt('Pick a polymer, then add enzymes one after another. Each enzyme cuts only the bonds it recognizes. Non-reducing ends are on the left; R marks each reducing end. Faded residues have been released as small sugars.', 'Bir polimer seçin, sonra enzimleri sırayla ekleyin. Her enzim yalnızca tanıdığı bağları keser. İndirgen olmayan uçlar soldadır; R her indirgen ucu gösterir. Soluk kalıntılar küçük şekerler olarak serbest kalmıştır.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Polymer', 'Polimer')}">${Object.keys(POLY).map(k => `<button type="button" data-kind="${k}" aria-pressed="${st.kind === k}">${POLY[k][LANG]}</button>`).join('')}<button type="button" id="plReset">${tt('Fresh molecule', 'Yeni molekül')}</button></div>
+        <p class="small">${p.info[LANG === 'tr' ? 1 : 0]}</p>
+        <div class="mol-wrap" id="plDraw" style="overflow-x:auto"></div>
+        <div class="legend">
+          <span><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#2f6fb0"/></svg> Glc</span>
+          <span><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" fill="#2f6fb0"/></svg> GlcNAc</span>
+          <span><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true">${star(11, 11, '#e0862b', '#8a4b10')}</svg> Xyl</span>
+          <span><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true">${star(11, 11, '#2f9e57', '#1d6337')}</svg> Ara</span>
+          <span><i style="background:#51666a;height:3px"></i>α1→4</span><span><i style="background:#a45b24;height:3px"></i>α1→6</span><span><i style="background:#0b7a6b;height:3px"></i>β1→4</span>
+          <span>${tt('Symbols follow the SNFG convention.', 'Simgeler SNFG kuralına uyar.')}</span></div>
+      </article>
+      <article class="card">
+        <h3>${tt('Add an enzyme', 'Enzim ekleyin')}</h3>
+        <div class="rack" style="margin-top:10px">${enzymesFor().map(e => `<button type="button" class="reagent" data-enz="${e}" ${st.busy ? 'disabled' : ''}>${ENZ[e][LANG]}<span>${ENZ[e].mode[LANG === 'tr' ? 1 : 0]}</span></button>`).join('')}</div>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="plAll" ${st.all ? 'checked' : ''}> ${tt('Run each enzyme to completion', 'Her enzimi sonuna kadar çalıştır')}</label>
+        <p class="status" role="status">${st.msg}</p>
+      </article>
+      <aside class="card"><div id="plTally"></div>
+        <div class="prompt"><p><b>${tt('Try it', 'Deneyin')}</b></p><p>${tt('Glycogen + phosphorylase to completion, then debranching enzyme, then phosphorylase again. Why does phosphorylase stop? · Cellulose + α-amylase: why nothing? · Arabinoxylan + xylanase, then add arabinofuranosidase first and compare. · Watch the reducing ends: the DNS assay measures exactly this number.', 'Glikojen + fosforilaz sonuna kadar, sonra dal kırıcı enzim, sonra yine fosforilaz. Fosforilaz neden duruyor? · Selüloz + α-amilaz: neden hiçbir şey olmuyor? · Arabinoksilan + ksilanaz; sonra önce arabinofuranozidaz ekleyip karşılaştırın. · İndirgen uçları izleyin: DNS yöntemi tam olarak bu sayıyı ölçer.')}</p></div>
+        <details><summary>${tt('Model', 'Model')}</summary><p>${tt('A scaled-down model (about 20–60 residues). Branch spacing is shortened but keeps the real order: glycogen branches more often than amylopectin. Enzyme rules are simplified versions of their known specificities.', 'Küçültülmüş bir model (yaklaşık 20–60 kalıntı). Dallar arası mesafe kısaltılmıştır ama gerçek sıra korunur: glikojen amilopektinden daha sık dallanır. Enzim kuralları bilinen özgüllüklerin sadeleştirilmiş hâlidir.')}</p></details>
+      </aside>
+    </div>`;
+    const R = root();
+    $$('[data-kind]', R).forEach(b => b.onclick = () => { if (st.busy) return; st.kind = b.dataset.kind; st.R = build(st.kind); st.msg = ''; render(); });
+    $('#plReset').onclick = () => { if (st.busy) return; st.R = build(st.kind); st.msg = ''; render(); };
+    $('#plAll').onchange = e => { st.all = e.target.checked; };
+    $$('[data-enz]', R).forEach(b => b.onclick = () => run(b.dataset.enz, st.all));
+    paint();
+  }
+  registerModule({ id: 'poly', render });
+})();
+
+// ---------- Module 6: Sugar derivatives ----------
+(() => {
+  const B = { CHO: { dO: 1, H: 1 }, COOH: { O: 1, dO: 1 }, CH2OH: { O: 1, H: 2 }, CHOH: { O: 1, H: 1 }, CH2: { H: 2 }, CO: { dO: 1 } };
+  const PARENTS = ['glucose', 'galactose', 'mannose', 'ribose', 'fructose'];
+  const N = (en, tr) => [en, tr];
+  const NAMES_D = {
+    aldonic: { glucose: N('D-Gluconic acid', 'D-Glukonik asit'), galactose: N('D-Galactonic acid', 'D-Galaktonik asit'), mannose: N('D-Mannonic acid', 'D-Mannonik asit'), ribose: N('D-Ribonic acid', 'D-Ribonik asit') },
+    uronic: { glucose: N('D-Glucuronic acid', 'D-Glukuronik asit'), galactose: N('D-Galacturonic acid', 'D-Galakturonik asit'), mannose: N('D-Mannuronic acid', 'D-Mannuronik asit') },
+    aldaric: { glucose: N('D-Glucaric acid', 'D-Glukarik asit'), galactose: N('Galactaric (mucic) acid', 'Galaktarik (müsik) asit'), mannose: N('D-Mannaric acid', 'D-Mannarik asit'), ribose: N('Ribaric acid', 'Ribarik asit') },
+    alditol: { glucose: N('D-Glucitol (sorbitol)', 'D-Glusitol (sorbitol)'), galactose: N('Galactitol (dulcitol)', 'Galaktitol (dulsitol)'), mannose: N('D-Mannitol', 'D-Mannitol'), ribose: N('Ribitol', 'Ribitol'), fructose: N('D-Glucitol + D-mannitol', 'D-Glusitol + D-mannitol') },
+    deoxy: { glucose: N('2-Deoxy-D-glucose', '2-Deoksi-D-glukoz'), galactose: N('2-Deoxy-D-galactose', '2-Deoksi-D-galaktoz'), mannose: N('2-Deoxy-D-glucose (the same compound)', '2-Deoksi-D-glukoz (aynı bileşik)'), ribose: N('2-Deoxy-D-ribose', '2-Deoksi-D-riboz') },
+    amino: { glucose: N('D-Glucosamine', 'D-Glukozamin'), galactose: N('D-Galactosamine', 'D-Galaktozamin'), mannose: N('D-Mannosamine', 'D-Mannozamin') },
+    nac: { glucose: N('N-Acetyl-D-glucosamine (GlcNAc)', 'N-Asetil-D-glukozamin (GlcNAc)'), galactose: N('N-Acetyl-D-galactosamine (GalNAc)', 'N-Asetil-D-galaktozamin (GalNAc)'), mannose: N('N-Acetyl-D-mannosamine (ManNAc)', 'N-Asetil-D-mannozamin (ManNAc)') },
+    phos: { glucose: N('D-Glucose 6-phosphate', 'D-Glukoz 6-fosfat'), galactose: N('D-Galactose 6-phosphate', 'D-Galaktoz 6-fosfat'), mannose: N('D-Mannose 6-phosphate', 'D-Mannoz 6-fosfat'), ribose: N('D-Ribose 5-phosphate', 'D-Riboz 5-fosfat'), fructose: N('D-Fructose 6-phosphate', 'D-Fruktoz 6-fosfat') },
+    bisphos: { fructose: N('D-Fructose 1,6-bisphosphate', 'D-Fruktoz 1,6-bisfosfat') },
+    glycoside: { glucose: N('Methyl α-D-glucopyranoside', 'Metil α-D-glukopiranozit'), galactose: N('Methyl α-D-galactopyranoside', 'Metil α-D-galaktopiranozit'), mannose: N('Methyl α-D-mannopyranoside', 'Metil α-D-mannopiranozit') }
+  };
+  const TRANS = {
+    aldonic: { group: 'ox', t: N('Oxidize C1 (aldonic acid)', 'C1’i yükselt (aldonik asit)'), reducing: false,
+      how: N('Mild oxidants such as bromine water, or the enzyme glucose oxidase, oxidize the aldehyde to a carboxylic acid. Glucose oxidase is the basis of most blood-glucose test strips, and the same oxidation happens to the sugar in Benedict’s test.', 'Bromlu su gibi ılımlı yükseltgenler veya glukoz oksidaz enzimi aldehiti karboksilik aside yükseltger. Kan şekeri test şeritlerinin çoğu glukoz oksidaza dayanır; Benedict testinde de şeker aynı şekilde yükseltgenir.') },
+    uronic: { group: 'ox', t: N('Oxidize the last carbon (uronic acid)', 'Son karbonu yükselt (üronik asit)'), reducing: true,
+      how: N('Cells oxidize C6 of UDP-glucose (UDP-glucose dehydrogenase) while C1 stays protected. Glucuronic acid tags bilirubin and many drugs for excretion (glucuronidation) and is part of hyaluronic acid; galacturonic acid builds pectin, mannuronic acid builds alginate.', 'Hücreler, C1 korunurken UDP-glukozun C6’sını yükseltger (UDP-glukoz dehidrogenaz). Glukuronik asit bilirubini ve birçok ilacı atılım için işaretler (glukuronidasyon) ve hyaluronik asidin parçasıdır; galakturonik asit pektini, mannuronik asit aljinatı oluşturur.') },
+    aldaric: { group: 'ox', t: N('Oxidize both ends (aldaric acid)', 'İki ucu da yükselt (aldarik asit)'), reducing: false,
+      how: N('Warm dilute nitric acid oxidizes both C1 and the last carbon. Galactaric (mucic) acid is poorly soluble and crystallizes: this is the mucic acid test for galactose and lactose.', 'Sıcak seyreltik nitrik asit hem C1’i hem son karbonu yükseltger. Galaktarik (müsik) asit az çözünür ve kristallenir: galaktoz ve laktoz için müsik asit testi budur.') },
+    alditol: { group: 'red', t: N('Reduce the carbonyl (alditol)', 'Karbonili indirge (alditol)'), reducing: false,
+      how: N('Sodium borohydride, or the enzyme aldose reductase, reduces the carbonyl to an alcohol. Sorbitol is a sweetener; in diabetes, aldose reductase forms sorbitol in the eye lens. Galactitol accumulates in galactosaemia. Ribitol is part of riboflavin.', 'Sodyum borhidrür veya aldoz redüktaz enzimi karbonili alkole indirger. Sorbitol bir tatlandırıcıdır; diyabette aldoz redüktaz göz merceğinde sorbitol oluşturur. Galaktitol galaktozemide birikir. Ribitol riboflavinin parçasıdır.') },
+    deoxy: { group: 'red', t: N('Remove the C2 oxygen (deoxy sugar)', 'C2 oksijenini çıkar (deoksi şeker)'), reducing: true,
+      how: N('An OH is replaced by H. 2-Deoxy-D-ribose is the sugar of DNA; cells make it at the nucleotide level with ribonucleotide reductase. 2-Deoxy-D-glucose is taken up and phosphorylated like glucose but then blocks glycolysis.', 'Bir OH yerine H gelir. 2-Deoksi-D-riboz DNA’nın şekeridir; hücreler onu nükleotit düzeyinde ribonükleotit redüktazla yapar. 2-Deoksi-D-glukoz glukoz gibi alınıp fosforlanır, sonra glikolizi durdurur.') },
+    amino: { group: 'sub', t: N('Replace C2–OH by NH₂ (amino sugar)', 'C2–OH yerine NH₂ (amino şeker)'), reducing: true,
+      how: N('In cells, glucosamine 6-phosphate is made from fructose 6-phosphate and glutamine. Glucosamine units build chitosan; galactosamine is found in cartilage glycosaminoglycans.', 'Hücrede glukozamin 6-fosfat, fruktoz 6-fosfat ve glutaminden yapılır. Glukozamin birimleri kitosanı oluşturur; galaktozamin kıkırdak glikozaminoglikanlarında bulunur.') },
+    nac: { group: 'sub', t: N('N-Acetylate the amino sugar', 'Amino şekeri N-asetille'), reducing: true,
+      how: N('Acetyl-CoA adds an acetyl group to the nitrogen. GlcNAc builds chitin and bacterial peptidoglycan; GalNAc starts O-linked glycans on proteins; ManNAc is the precursor of sialic acids.', 'Asetil-KoA azota bir asetil grubu ekler. GlcNAc kitin ve bakteri peptidoglikanını oluşturur; GalNAc proteinlerde O-bağlı glikanları başlatır; ManNAc sialik asitlerin öncüsüdür.') },
+    phos: { group: 'sub', t: N('Phosphorylate the last carbon', 'Son karbonu fosforla'), reducing: true,
+      how: N('A kinase transfers a phosphate from ATP to the terminal CH₂OH, forming a phosphate ester. The negative charge traps the sugar inside the cell. Glucose 6-phosphate is the hub of glucose metabolism; ribose 5-phosphate is used to make nucleotides.', 'Bir kinaz, ATP’den terminal CH₂OH’ye fosfat aktarır ve fosfat esteri oluşur. Negatif yük şekeri hücre içinde tutar. Glukoz 6-fosfat glukoz metabolizmasının kavşağıdır; riboz 5-fosfat nükleotit yapımında kullanılır.') },
+    bisphos: { group: 'sub', t: N('Phosphorylate C1 and C6', 'C1 ve C6’yı fosforla'), reducing: true,
+      how: N('Phosphofructokinase-1 adds the second phosphate to fructose 6-phosphate. This is the committed step of glycolysis.', 'Fosfofruktokinaz-1, fruktoz 6-fosfata ikinci fosfatı ekler. Bu, glikolizin geri dönüşsüz kararlılık adımıdır.') },
+    glycoside: { group: 'sub', t: N('Make a methyl glycoside', 'Metil glikozit yap'), reducing: false,
+      how: N('In methanol with an acid catalyst the anomeric OH is replaced by OCH₃ (an acetal). The ring can no longer open, so the glycoside does not mutarotate and does not reduce Benedict’s reagent. Glycosidic bonds in disaccharides are the same kind of acetal.', 'Asit katalizörlü metanolde anomerik OH yerine OCH₃ gelir (bir asetal). Halka artık açılamaz; glikozit mutarotasyon yapmaz ve Benedict reaktifini indirgemez. Disakkaritlerdeki glikozidik bağlar da aynı tür asetaldir.') }
+  };
+  const available = p => Object.keys(TRANS).filter(t => NAMES_D[t][p]);
+
+  // Product rows and changed carbons
+  function product(p, t) {
+    const s = sugarByKey(p), rows = sugarRows(s).map(r => ({ ...r })), n = s.n, last = rows[n - 1];
+    const set = (c, obj) => Object.assign(rows[c - 1], obj);
+    switch (t) {
+      case 'aldonic': set(1, { center: 'COOH', bonds: B.COOH }); return { rows, changed: [1] };
+      case 'uronic': set(n, { center: 'COOH', bonds: B.COOH }); return { rows, changed: [n] };
+      case 'aldaric': set(1, { center: 'COOH', bonds: B.COOH }); set(n, { center: 'COOH', bonds: B.COOH }); return { rows, changed: [1, n] };
+      case 'alditol':
+        if (s.type === 'aldose') { set(1, { center: 'CH₂OH', bonds: B.CH2OH }); return { rows, changed: [1] }; }
+        { const a = rows.map(r => ({ ...r })), b = rows.map(r => ({ ...r }));
+          Object.assign(a[1], { center: undefined, left: 'H', right: 'OH', stereo: true, bonds: B.CHOH });
+          Object.assign(b[1], { center: undefined, left: 'HO', right: 'H', stereo: true, bonds: B.CHOH });
+          a[1].left = 'H'; b[1].left = 'OH';
+          return { rows: a, rows2: b, changed: [2] }; }
+      case 'deoxy': set(2, { left: 'H', right: 'H', bonds: B.CH2 }); return { rows, changed: [2] };
+      case 'amino': { const r = rows[1]; if (r.left === 'OH') r.left = 'H₂N'; else r.right = 'NH₂'; r.bonds = B.CHOH; return { rows, changed: [2], noRedox: true }; }
+      case 'nac': { const r = rows[1]; if (r.left === 'OH') r.left = 'CH₃CONH'; else r.right = 'NHCOCH₃'; r.bonds = B.CHOH; return { rows, changed: [2], noRedox: true }; }
+      case 'phos': set(n, { center: 'CH₂OPO₃²⁻', bonds: B.CH2OH }); return { rows, changed: [n], noRedox: true };
+      case 'bisphos': set(1, { center: 'CH₂OPO₃²⁻', bonds: B.CH2OH }); set(n, { center: 'CH₂OPO₃²⁻', bonds: B.CH2OH }); return { rows, changed: [1, n], noRedox: true };
+      case 'glycoside': return { rows, changed: [1], haworth: true, noRedox: true };
+    }
+  }
+  const isMeso = rows => {
+    const sig = r => r.center ? 'c' + r.center : r.left + '|' + r.right;
+    const a = rows.map(sig), b = rows.slice().reverse().map(sig);
+    return a.join() === b.join() && rows.some(r => r.stereo);
+  };
+
+  const st = { p: 'glucose', t: 'aldonic', stage: 'pick', wrong: 0 };
+  const root = () => $('#deriv');
+  const lg = a => a[LANG === 'tr' ? 1 : 0];
+
+  function render() {
+    if (!available(st.p).includes(st.t)) st.t = available(st.p)[0];
+    const s = sugarByKey(st.p), pr = product(st.p, st.t), T = TRANS[st.t];
+    const start = fischerSVG(sugarRows(s), { clickable: st.stage === 'pick', clickAll: true, hl: st.stage !== 'pick' ? new Set(pr.changed) : null });
+    // allow clicking terminal rows too
+    const startSvg = st.stage === 'pick' ? start.svg + sugarRows(s).filter(r => r.center).map((r, i) => '').join('') : start.svg;
+    const show = st.stage !== 'pick';
+    let prodHTML;
+    if (!show) prodHTML = `<div class="mol-wrap" style="display:grid;place-items:center;min-height:240px"><p class="muted small" style="text-align:center;max-width:24ch">${tt('Find the carbon that changes to reveal the product.', 'Ürünü görmek için değişen karbonu bulun.')}</p></div>`;
+    else if (pr.haworth) {
+      const at = ringAtoms(s, 'pyranose', 'alpha');
+      const h = haworth(at, 'pyranose', { nums: true, relabel: { C1down: 'OCH₃' }, hlGroup: new Set(['C1down']), hl: new Set([1]) });
+      prodHTML = `<div class="mol-wrap fade-in">${svgWrap(h.svg, 300, 262, lg(NAMES_D[st.t][st.p]))}</div>`;
+    } else if (pr.rows2) {
+      const a = fischerSVG(pr.rows, { changed: new Set(pr.changed), rowH: 34 }), b = fischerSVG(pr.rows2, { changed: new Set(pr.changed), rowH: 34 });
+      prodHTML = `<div class="fade-in" style="display:grid;gap:8px"><div class="mol-wrap">${svgWrap(a.svg, a.w, a.h, 'D-glucitol')}<p class="small" style="text-align:center;margin:0">D-${tt('glucitol', 'glusitol')}</p></div><div class="mol-wrap">${svgWrap(b.svg, b.w, b.h, 'D-mannitol')}<p class="small" style="text-align:center;margin:0">D-mannitol</p></div></div>`;
+    } else {
+      const f = fischerSVG(pr.rows, { changed: new Set(pr.changed) });
+      prodHTML = `<div class="mol-wrap fade-in">${svgWrap(f.svg, f.w, f.h, lg(NAMES_D[st.t][st.p]))}</div>`;
+    }
+    const startRows = sugarRows(s);
+    const c0 = pr.changed[0];
+    const before = oxNumber(startRows[c0 - 1].bonds), after = pr.haworth ? before : oxNumber((pr.rows)[c0 - 1].bonds);
+    const ons = [-2, -1, 0, 1, 2, 3];
+    let sideHTML = '';
+    if (st.stage === 'pick') sideHTML = `<div class="prompt"><p><b>${tt('Step 1', 'Adım 1')}</b> · ${tt('Which carbon does this reaction change? Click it on the starting sugar.', 'Bu tepkime hangi karbonu değiştirir? Başlangıç şekerinde ona tıklayın.')}</p></div><p class="status small" role="status" id="dvMsg">${st.wrong ? `<span class="bad">${tt('Not that one.', 'O değil.')}</span> ${tt('Read the reaction name again: which group is attacked?', 'Tepkimenin adını yeniden okuyun: hangi gruba saldırılıyor?')}` : ''}</p>`;
+    else if (st.stage === 'on') sideHTML = `<div class="prompt"><p><b>${tt('Step 2', 'Adım 2')}</b> · ${tt(`C${c0} had oxidation number ${fmt(before, 0).replace('+0', '0').replace('−0', '0')} in ${sugarName(s)}. What is it in the product?`, `C${c0}’in ${sugarName(s)} içindeki yükseltgenme basamağı ${fmt(before, 0).replace('+0', '0').replace('−0', '0')} idi. Üründe kaç?`)}</p>
+      <p class="small">${tt('Count +1 for each bond to O or N, +2 for C=O, −1 for each bond to H, 0 for C–C.', 'O veya N’ye her bağ için +1, C=O için +2, H’ye her bağ için −1, C–C için 0 sayın.')}</p>
+      <div class="choices">${ons.map(v => `<button type="button" data-on="${v}">${v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0'}</button>`).join('')}</div><p class="status small" role="status" id="dvMsg"></p></div>`;
+    else {
+      const kind = pr.noRedox ? tt('No change in oxidation number: this is a substitution, not a redox reaction.', 'Yükseltgenme basamağı değişmez: bu bir yer değiştirmedir, redoks tepkimesi değildir.')
+        : after > before ? tt(`C${c0}: ${fmt(before, 0)} → ${fmt(after, 0)}. The carbon is <b>oxidized</b>; the reagent is reduced.`, `C${c0}: ${fmt(before, 0)} → ${fmt(after, 0)}. Karbon <b>yükseltgenir</b>; reaktif indirgenir.`)
+        : tt(`C${c0}: ${fmt(before, 0)} → ${fmt(after, 0)}. The carbon is <b>reduced</b>; the reagent is oxidized.`, `C${c0}: ${fmt(before, 0)} → ${fmt(after, 0)}. Karbon <b>indirgenir</b>; reaktif yükseltgenir.`);
+      const meso = !pr.haworth && (st.t === 'aldaric' || st.t === 'alditol') && !pr.rows2 && isMeso(pr.rows);
+      sideHTML = `<p class="big-name">${lg(NAMES_D[st.t][st.p])}</p>
+        <dl class="facts"><dt>${tt('Change', 'Değişim')}</dt><dd>${kind.replace(/\+0|−0/g, '0')}</dd>
+        <dt>${tt('Reducing sugar?', 'İndirgen şeker mi?')}</dt><dd>${T.reducing ? tt('Yes (Benedict positive)', 'Evet (Benedict pozitif)') : tt('No (Benedict negative)', 'Hayır (Benedict negatif)')}</dd>
+        ${meso ? `<dt>${tt('Optical activity', 'Optik aktivite')}</dt><dd>${tt('None: a meso compound. Its top and bottom halves are mirror images.', 'Yok: mezo bileşik. Üst ve alt yarıları birbirinin ayna görüntüsü.')}</dd>` : ''}
+        ${pr.rows2 ? `<dt>${tt('Why two products?', 'Neden iki ürün?')}</dt><dd>${tt('Reducing the C2 ketone creates a new stereocentre; the OH can end up on either side.', 'C2 ketonunun indirgenmesi yeni bir stereomerkez oluşturur; OH iki tarafa da gelebilir.')}</dd>` : ''}</dl>
+        <div class="note"><p>${lg(T.how)}</p></div>`;
+    }
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${tt('Change one group', 'Bir grubu değiştirin')}</h2>
+        <p class="small">${tt('Choose a starting sugar and a reaction. Find the carbon that changes, work out its new oxidation number, then compare the structures.', 'Bir başlangıç şekeri ve bir tepkime seçin. Değişen karbonu bulun, yeni yükseltgenme basamağını hesaplayın, sonra yapıları karşılaştırın.')}</p></div></div>
+        <div class="toolbar tight" role="group" aria-label="${tt('Starting sugar', 'Başlangıç şekeri')}">${PARENTS.map(p => `<button type="button" data-p="${p}" aria-pressed="${st.p === p}">${sugarName(sugarByKey(p))}</button>`).join('')}</div>
+        ${[['ox', tt('Oxidation', 'Yükseltgenme')], ['red', tt('Reduction', 'İndirgenme')], ['sub', tt('Substitution, esters and glycosides', 'Yer değiştirme, esterler ve glikozitler')]].map(([g, gl]) => {
+          const list = available(st.p).filter(t => TRANS[t].group === g); if (!list.length) return '';
+          return `<span class="label">${gl}</span><div class="toolbar tight">${list.map(t => `<button type="button" data-t="${t}" aria-pressed="${st.t === t}">${lg(TRANS[t].t)}</button>`).join('')}</div>`;
+        }).join('')}
+        <div class="grid even" style="margin-top:12px;gap:10px">
+          <div><span class="label">${tt('Starting sugar', 'Başlangıç şekeri')}: ${sugarName(s)}</span><div class="mol-wrap">${svgWrap(startSvg, start.w, start.h, sugarName(s))}</div></div>
+          <div><span class="label">${tt('Product', 'Ürün')}</span>${prodHTML}</div>
+        </div>
+        <div class="toolbar">${st.stage !== 'done' ? `<button type="button" id="dvShow">${tt('Show the answer', 'Cevabı göster')}</button>` : ''}</div>
+      </article>
+      <aside class="card">${sideHTML}</aside>
+    </div>`;
+    const R = root();
+    $$('[data-p]', R).forEach(b => b.onclick = () => { st.p = b.dataset.p; st.stage = 'pick'; st.wrong = 0; render(); });
+    $$('[data-t]', R).forEach(b => b.onclick = () => { st.t = b.dataset.t; st.stage = 'pick'; st.wrong = 0; render(); });
+    if (st.stage === 'pick') {
+      // add hit areas for every carbon (terminal ones included)
+      const svgEl = $('.grid.even svg', R);
+      const rows = sugarRows(s), top = 30, rowH = 44;
+      svgEl.insertAdjacentHTML('beforeend', rows.filter(r => !r.stereo).map((r, i) => `<rect class="hit" data-c="${r.num}" x="38" y="${top + (r.num - 1) * rowH - 20}" width="224" height="40" rx="8" tabindex="0" role="button" aria-label="C${r.num}"/>`).join(''));
+      const choose = c => {
+        if (pr.changed.includes(c)) { st.stage = pr.noRedox ? 'done' : 'on'; st.wrong = 0; render(); }
+        else { st.wrong++; render(); }
+      };
+      $$('.hit', R).forEach(h => { h.onclick = () => choose(+h.dataset.c); h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(+h.dataset.c); } }; });
+    }
+    $$('[data-on]', R).forEach(b => b.onclick = () => {
+      if (+b.dataset.on === after) { st.stage = 'done'; render(); }
+      else { b.classList.add('wrong'); b.disabled = true; $('#dvMsg').innerHTML = `<span class="bad">${tt('Not quite.', 'Tam değil.')}</span> ${tt('List every bond of that carbon in the product first.', 'Önce o karbonun üründeki bütün bağlarını sıralayın.')}`; }
+    });
+    if ($('#dvShow')) $('#dvShow').onclick = () => { st.stage = 'done'; render(); };
+  }
+  registerModule({ id: 'deriv', render });
+})();
+
+// ---------- Module 7: Test bench – identify an unknown sugar ----------
+(() => {
+  // Result codes per test: colour of the tube and a short reading.
+  const TESTS = {
+    molisch: { en: 'Molisch', tr: 'Molisch', what: ['α-naphthol + conc. H₂SO₄ layered underneath', 'α-naftol + altına derişik H₂SO₄'], tests: ['any carbohydrate', 'her karbonhidrat'] },
+    benedict: { en: 'Benedict', tr: 'Benedict', what: ['alkaline Cu²⁺, boil 3 min', 'bazik Cu²⁺, 3 dk kaynat'], tests: ['reducing sugars', 'indirgen şekerler'] },
+    barfoed: { en: 'Barfoed', tr: 'Barfoed', what: ['Cu²⁺ in acetic acid, boil 2 min', 'asetik asitte Cu²⁺, 2 dk kaynat'], tests: ['reducing monosaccharides (fast)', 'indirgen monosakkaritler (hızlı)'] },
+    seliwanoff: { en: 'Seliwanoff', tr: 'Seliwanoff', what: ['resorcinol + HCl, boil 1 min', 'rezorsinol + HCl, 1 dk kaynat'], tests: ['ketoses (fast)', 'ketozlar (hızlı)'] },
+    bial: { en: 'Bial', tr: 'Bial', what: ['orcinol + HCl + FeCl₃, heat', 'orsinol + HCl + FeCl₃, ısıt'], tests: ['pentoses', 'pentozlar'] },
+    iodine: { en: 'Iodine', tr: 'İyot', what: ['I₂/KI, room temperature', 'I₂/KI, oda sıcaklığı'], tests: ['starch and glycogen', 'nişasta ve glikojen'] },
+    mucic: { en: 'Mucic acid', tr: 'Müsik asit', what: ['conc. HNO₃, heat 1 h, cool overnight', 'derişik HNO₃, 1 sa ısıt, gece soğut'], tests: ['galactose, lactose', 'galaktoz, laktoz'] }
+  };
+  const R = {
+    molPos: { tube: ['#cfe6f7', '#7b2d8e', 'ring'], txt: ['Purple ring at the boundary', 'Sınırda mor halka'], pos: true },
+    benPos: { tube: ['#2f7fc1', '#b5401f', 'ppt'], txt: ['Brick-red precipitate', 'Kiremit kırmızısı çökelti'], pos: true },
+    benNeg: { tube: ['#2f7fc1'], txt: ['Stays clear blue', 'Berrak mavi kalır'], pos: false },
+    barPos: { tube: ['#3f8fd0', '#b5401f', 'thin'], txt: ['Red precipitate within 2 min', '2 dk içinde kırmızı çökelti'], pos: true },
+    barNeg: { tube: ['#3f8fd0'], txt: ['No precipitate at 2 min (disaccharides may react after long boiling)', '2 dk’da çökelti yok (disakkaritler uzun kaynatmada tepkime verebilir)'], pos: false },
+    barNeg2: { tube: ['#3f8fd0'], txt: ['No precipitate', 'Çökelti yok'], pos: false },
+    selPos: { tube: ['#c8203a'], txt: ['Cherry red within 1 min', '1 dk içinde vişne kırmızısı'], pos: true },
+    selSuc: { tube: ['#c8203a'], txt: ['Cherry red (the acid hydrolyses sucrose, freeing fructose)', 'Vişne kırmızısı (asit sükrozu hidrolizler, fruktoz açığa çıkar)'], pos: true },
+    selNeg: { tube: ['#f6e6c8'], txt: ['Faint pink only after long heating', 'Ancak uzun ısıtmada soluk pembe'], pos: false },
+    bialPos: { tube: ['#2f8f7a'], txt: ['Blue-green colour', 'Mavi-yeşil renk'], pos: true },
+    bialNeg: { tube: ['#b98a3c'], txt: ['Yellow-brown, no blue-green', 'Sarı-kahverengi, mavi-yeşil yok'], pos: false },
+    ioBlue: { tube: ['#1d1d4a'], txt: ['Blue-black', 'Mavi-siyah'], pos: true },
+    ioRed: { tube: ['#8a3324'], txt: ['Red-brown', 'Kırmızı-kahverengi'], pos: true },
+    ioNeg: { tube: ['#e6b44c'], txt: ['Stays yellow-brown (iodine colour)', 'Sarı-kahverengi kalır (iyotun rengi)'], pos: false },
+    mucPos: { tube: ['#eef2f2', '#ffffff', 'xtal'], txt: ['White crystals of mucic acid', 'Beyaz müsik asit kristalleri'], pos: true },
+    mucNeg: { tube: ['#eef2f2'], txt: ['Clear: no crystals', 'Berrak: kristal yok'], pos: false },
+    insol: { tube: ['#eef2f2', '#d8d2c0', 'ppt'], txt: ['Insoluble fibres; no colour change', 'Çözünmeyen lifler; renk değişimi yok'], pos: false }
+  };
+  const SAMPLES = {
+    glucose: { en: 'Glucose', tr: 'Glukoz', r: { molisch: 'molPos', benedict: 'benPos', barfoed: 'barPos', seliwanoff: 'selNeg', bial: 'bialNeg', iodine: 'ioNeg', mucic: 'mucNeg' } },
+    fructose: { en: 'Fructose', tr: 'Fruktoz', r: { molisch: 'molPos', benedict: 'benPos', barfoed: 'barPos', seliwanoff: 'selPos', bial: 'bialNeg', iodine: 'ioNeg', mucic: 'mucNeg' } },
+    galactose: { en: 'Galactose', tr: 'Galaktoz', r: { molisch: 'molPos', benedict: 'benPos', barfoed: 'barPos', seliwanoff: 'selNeg', bial: 'bialNeg', iodine: 'ioNeg', mucic: 'mucPos' } },
+    ribose: { en: 'Ribose', tr: 'Riboz', r: { molisch: 'molPos', benedict: 'benPos', barfoed: 'barPos', seliwanoff: 'selNeg', bial: 'bialPos', iodine: 'ioNeg', mucic: 'mucNeg' } },
+    sucrose: { en: 'Sucrose', tr: 'Sükroz', r: { molisch: 'molPos', benedict: 'benNeg', barfoed: 'barNeg2', seliwanoff: 'selSuc', bial: 'bialNeg', iodine: 'ioNeg', mucic: 'mucNeg' } },
+    lactose: { en: 'Lactose', tr: 'Laktoz', r: { molisch: 'molPos', benedict: 'benPos', barfoed: 'barNeg', seliwanoff: 'selNeg', bial: 'bialNeg', iodine: 'ioNeg', mucic: 'mucPos' } },
+    maltose: { en: 'Maltose', tr: 'Maltoz', r: { molisch: 'molPos', benedict: 'benPos', barfoed: 'barNeg', seliwanoff: 'selNeg', bial: 'bialNeg', iodine: 'ioNeg', mucic: 'mucNeg' } },
+    starch: { en: 'Starch', tr: 'Nişasta', r: { molisch: 'molPos', benedict: 'benNeg', barfoed: 'barNeg2', seliwanoff: 'selNeg', bial: 'bialNeg', iodine: 'ioBlue', mucic: 'mucNeg' } },
+    glycogen: { en: 'Glycogen', tr: 'Glikojen', r: { molisch: 'molPos', benedict: 'benNeg', barfoed: 'barNeg2', seliwanoff: 'selNeg', bial: 'bialNeg', iodine: 'ioRed', mucic: 'mucNeg' } },
+    cellulose: { en: 'Cellulose', tr: 'Selüloz', r: { molisch: 'molPos', benedict: 'insol', barfoed: 'insol', seliwanoff: 'insol', bial: 'insol', iodine: 'insol', mucic: 'insol' } }
+  };
+  const st = { mode: 'unknown', sample: null, known: 'glucose', done: [], guess: null, solved: false, wrong: [] };
+  const root = () => $('#bench');
+  function newUnknown() { st.sample = pick(Object.keys(SAMPLES)); st.done = []; st.guess = null; st.solved = false; st.wrong = []; }
+  newUnknown();
+  const lg = a => a[LANG === 'tr' ? 1 : 0];
+
+  function tubeSVG(code, label, fresh) {
+    const r = code ? R[code] : null;
+    const base = r ? r.tube[0] : '#eef6fb';
+    let extra = '';
+    if (r && r.tube[2] === 'ppt') extra = `<path d="M8,94 Q30,${fresh ? 106 : 100} 52,94 L52,112 Q30,128 8,112 Z" fill="${r.tube[1]}"/>`;
+    if (r && r.tube[2] === 'thin') extra = `<path d="M10,108 Q30,112 50,108 L50,114 Q30,128 10,114 Z" fill="${r.tube[1]}"/>`;
+    if (r && r.tube[2] === 'ring') extra = `<rect x="7" y="70" width="46" height="9" fill="${r.tube[1]}"/><path d="M7,79 L53,79 L53,112 Q30,130 7,112 Z" fill="#f2ead8"/>`;
+    if (r && r.tube[2] === 'xtal') extra = [14, 24, 34, 44, 20, 38, 29].map((x, i) => `<rect x="${x}" y="${100 + (i % 3) * 5}" width="5" height="5" fill="#fff" stroke="#9aa" stroke-width=".6" transform="rotate(${i * 25} ${x + 2} ${100 + (i % 3) * 5})"/>`).join('');
+    return `<svg viewBox="0 0 60 150" width="58" role="img" aria-label="${label}${r ? ': ' + lg(r.txt) : ''}"><path d="M6,10 L6,112 Q30,134 54,112 L54,10" fill="#fff" stroke="#6b8a93" stroke-width="2.5"/><path d="M7,40 L7,112 Q30,132 53,112 L53,40 Z" fill="${base}" ${fresh ? 'class="fade-in"' : ''}/>${extra}<rect x="2" y="6" width="56" height="6" rx="3" fill="#6b8a93"/></svg>`;
+  }
+
+  function render() {
+    const sKey = st.mode === 'unknown' ? st.sample : st.known;
+    const S = SAMPLES[sKey];
+    const last = st.done.at(-1);
+    root().innerHTML = `
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><div><h2>${st.mode === 'unknown' ? tt('Identify the unknown sugar', 'Bilinmeyen şekeri tanımlayın') : tt('Learn the tests on known sugars', 'Testleri bilinen şekerlerde öğrenin')}</h2>
+        <p class="small">${st.mode === 'unknown' ? tt('Tube X holds one of ten carbohydrates. Run as few tests as you can, then name it. Each test uses a fresh portion of the sample.', 'X tüpünde on karbonhidrattan biri var. Olabildiğince az test yapın, sonra adını söyleyin. Her test örneğin taze bir kısmıyla yapılır.') : tt('Choose a sugar and run any test to see what a positive and a negative result look like.', 'Bir şeker seçin ve olumlu ve olumsuz sonucun neye benzediğini görmek için herhangi bir testi yapın.')}</p></div>
+        <div class="seg" role="group" aria-label="${tt('Mode', 'Mod')}"><button type="button" data-mode="unknown" aria-pressed="${st.mode === 'unknown'}">${tt('Unknown', 'Bilinmeyen')}</button><button type="button" data-mode="learn" aria-pressed="${st.mode === 'learn'}">${tt('Learn', 'Öğren')}</button></div></div>
+        ${st.mode === 'learn' ? `<div class="toolbar tight">${Object.keys(SAMPLES).map(k => `<button type="button" data-known="${k}" aria-pressed="${st.known === k}">${SAMPLES[k][LANG]}</button>`).join('')}</div>` : ''}
+        <span class="label">${tt('Reagents', 'Reaktifler')}</span>
+        <div class="rack">${Object.keys(TESTS).map(k => `<button type="button" class="reagent" data-test="${k}" aria-pressed="${st.done.includes(k)}">${TESTS[k][LANG]}<span>${lg(TESTS[k].tests)}</span></button>`).join('')}</div>
+        <div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:16px">
+          <div style="text-align:center">${tubeSVG(null, tt('Sample', 'Örnek'))}<div class="small"><b>${st.mode === 'unknown' ? (st.solved ? S[LANG] : 'X') : S[LANG]}</b></div></div>
+          ${st.done.map(k => `<div style="text-align:center">${tubeSVG(S.r[k], TESTS[k][LANG], k === last)}<div class="small">${TESTS[k][LANG]}</div></div>`).join('')}
+        </div>
+        ${last ? `<div class="note"><p><b>${TESTS[last][LANG]}</b> (${lg(TESTS[last].what)}): ${lg(R[S.r[last]].txt)}.</p></div>` : ''}
+      </article>
+      <aside class="card">
+        <h3>${tt('Lab notebook', 'Laboratuvar defteri')}</h3>
+        ${st.done.length ? `<table class="nb"><thead><tr><th>${tt('Test', 'Test')}</th><th>${tt('Result', 'Sonuç')}</th><th></th></tr></thead><tbody>${st.done.map(k => `<tr><td>${TESTS[k][LANG]}</td><td>${lg(R[S.r[k]].txt)}</td><td>${R[S.r[k]].pos ? '<span class="ok">+</span>' : '<span class="muted">−</span>'}</td></tr>`).join('')}</tbody></table>` : `<p class="small">${tt('No tests yet. A good first test splits the possibilities roughly in half.', 'Henüz test yok. İyi bir ilk test olasılıkları kabaca ikiye böler.')}</p>`}
+        ${st.mode === 'unknown' ? `<span class="label">${tt('What is X?', 'X nedir?')}</span>
+          <div class="choices">${Object.keys(SAMPLES).map(k => `<button type="button" data-guess="${k}" class="${st.wrong.includes(k) ? 'wrong' : st.solved && k === st.sample ? 'right' : ''}" ${st.solved || st.wrong.includes(k) ? 'disabled' : ''}>${SAMPLES[k][LANG]}</button>`).join('')}</div>
+          <p class="status small" role="status">${st.solved ? `<span class="ok">${tt('Correct!', 'Doğru!')}</span> ${tt(`X is ${S.en.toLowerCase()}. You used ${st.done.length} test${st.done.length === 1 ? '' : 's'}${st.wrong.length ? ` and ${st.wrong.length} wrong guess${st.wrong.length === 1 ? '' : 'es'}` : ''}.`, `X, ${S.tr.toLocaleLowerCase('tr')}. ${st.done.length} test${st.wrong.length ? ` ve ${st.wrong.length} yanlış tahmin` : ''} kullandınız.`)}` : st.wrong.length ? `<span class="bad">${tt('Not this one.', 'Bu değil.')}</span> ${tt('Which result in your notebook does it contradict?', 'Defterinizdeki hangi sonuçla çelişiyor?')}` : ''}</p>
+          <div class="toolbar"><button type="button" class="primary" id="bnNew">${tt('New unknown', 'Yeni bilinmeyen')}</button></div>` : ''}
+        <details><summary>${tt('How the tests work', 'Testler nasıl çalışır?')}</summary>
+          <p>${tt('<b>Molisch:</b> concentrated acid dehydrates any sugar to a furfural, which forms a purple dye with α-naphthol. <b>Benedict:</b> a free anomeric carbon reduces blue Cu²⁺ to red Cu₂O. <b>Barfoed:</b> in acid solution only monosaccharides reduce Cu²⁺ quickly. <b>Seliwanoff:</b> ketoses dehydrate faster than aldoses, giving a red colour in about a minute. <b>Bial:</b> pentoses give furfural, which forms a blue-green dye with orcinol. <b>Iodine:</b> fits inside the amylose helix (blue-black); the short chains of glycogen give red-brown. <b>Mucic acid:</b> nitric acid oxidizes galactose to insoluble galactaric acid.', '<b>Molisch:</b> derişik asit her şekeri bir furfurala dehidrate eder; bu da α-naftolle mor bir boya verir. <b>Benedict:</b> serbest anomerik karbon mavi Cu²⁺’yi kırmızı Cu₂O’ya indirger. <b>Barfoed:</b> asidik çözeltide Cu²⁺’yi yalnızca monosakkaritler hızla indirger. <b>Seliwanoff:</b> ketozlar aldozlardan daha hızlı dehidrate olur ve yaklaşık bir dakikada kırmızı renk verir. <b>Bial:</b> pentozlar furfural verir; bu orsinolle mavi-yeşil boya oluşturur. <b>İyot:</b> amiloz sarmalının içine girer (mavi-siyah); glikojenin kısa zincirleri kırmızı-kahverengi verir. <b>Müsik asit:</b> nitrik asit galaktozu çözünmeyen galaktarik aside yükseltger.')}</p>
+          <p>${tt('Colours are illustrations of typical textbook results; real results depend on concentration and timing.', 'Renkler tipik ders kitabı sonuçlarının çizimleridir; gerçek sonuçlar derişime ve süreye bağlıdır.')}</p></details>
+      </aside>
+    </div>`;
+    const Rt = root();
+    $$('[data-mode]', Rt).forEach(b => b.onclick = () => { st.mode = b.dataset.mode; st.done = []; if (st.mode === 'unknown') newUnknown(); render(); });
+    $$('[data-known]', Rt).forEach(b => b.onclick = () => { st.known = b.dataset.known; st.done = []; render(); });
+    $$('[data-test]', Rt).forEach(b => b.onclick = () => { const k = b.dataset.test; st.done = st.done.filter(x => x !== k).concat(k); render(); const again = $(`[data-test="${k}"]`, root()); again && again.focus(); });
+    $$('[data-guess]', Rt).forEach(b => b.onclick = () => { const k = b.dataset.guess; if (k === st.sample) st.solved = true; else st.wrong.push(k); render(); });
+    if ($('#bnNew')) $('#bnNew').onclick = () => { newUnknown(); render(); };
+  }
+  registerModule({ id: 'bench', render });
+})();
+
+// ---------- Start ----------
+$$('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+renderShell();
+for (const m of MODULES) m.render();
+showTab('structures');
+
+</script>
+</html>
