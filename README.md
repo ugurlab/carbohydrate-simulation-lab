@@ -38,7 +38,7 @@ Open the lab from the link above on a computer, tablet or phone. To use it offli
 The app has an English/Turkish switch, an exception to the English-only rule of the catalogue (see DESIGN.md section 2). This README, the tool page and the repository stay in English.
 
 ## Changes
-- 1.0: First release (six sections). The Mutarotation section of the first upload was removed on the release day, before the tool was shared.
+- 1.0: First release (six sections). The Mutarotation section of the first upload was removed on the release day, before the tool was shared. On 2026-12-17 the heading sizes were evened out (smaller page title, one size for all card titles); the version label stayed 1.0.
 
 ## Credits
 Carbohydrate Simulation Lab was designed by Ugur Comlekcioglu. A first draft was made with Codex (OpenAI); version 1.0 was rewritten from scratch with Claude (Anthropic).
